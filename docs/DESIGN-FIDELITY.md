@@ -20,3 +20,5 @@ Tokens (the generated `design-tokens.css`, light and dark), paper background, se
 | Export dialog with locked options | Export buttons; provenance/coverage/licence are always on, not optional | stricter than design |
 | Analytics figures were invented in the prototype | Computed from data; synthetic outlier dominates value bars | by design: shows why outliers are flagged |
 Accessibility beyond the design phase: automated contrast results were not re-run on the build (same tokens); keyboard path and console cleanliness are checked in e2e; no screen-reader testing.
+
+| Indicators public on contract/supplier/entity pages | Hidden from non-verified users by default (D11); screenshots `verified-*` show the verified view | coordinator decision |

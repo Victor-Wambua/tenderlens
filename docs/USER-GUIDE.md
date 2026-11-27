@@ -3,7 +3,8 @@
 ## For everyone (no account)
 - **Find a tender:** Tenders page. Use keywords and filters (entity, county, sector, category, method, status, publication dates, closing within N days, estimate range). The address keeps your filters so you can share it. If you filter by value, the page tells you how many tenders were left out because no estimate was published.
 - **Read a contract:** Contracts page, then a contract. You see facts, the history (publication, award, signature, each variation and extension with the publisher's reason, current end date, completion record or its absence) and any indicators.
-- **Understand an indicator:** open "Why you see this". It shows the rule, threshold, the numbers used, the supporting records, what it does not mean and the date. Every indicator says it is for further investigation, not an allegation.
+- **Indicators:** results are shown to verified accounts (analysts, editors, administrators). Everyone else sees the records and a note that indicators exist; the methodology is public.
+- **Understand an indicator (verified accounts):** open "Why you see this". It shows the rule, threshold, the numbers used, the supporting records, what it does not mean and the date. Every indicator says it is for further investigation, not an allegation.
 - **Suppliers and entities:** profiles are built only from published records. A supplier with many awards is not thereby suspect.
 - **Analytics:** read the coverage statement first. Figures are "recorded" values from loaded data, not national totals. Use "View as table" under any chart.
 - **Map:** documented projects. Plum dashed blocks are citizen observations (not official findings); teal blocks are official records.
