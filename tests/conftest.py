@@ -9,6 +9,7 @@ from typing import Any
 
 import pyotp
 import pytest
+from sqlalchemy.orm import Session
 
 os.environ.setdefault("TL_REFERENCE_DATE", "2026-11-27")
 os.environ["TL_SECRET_KEY"] = "test-secret-key-not-for-production"
@@ -61,9 +62,22 @@ def app_db(template_db: Path, tmp_path: Path) -> Iterator[str]:
     yield url
 
 
+class FreshSession(Session):
+    """Test session that never serves stale identity-map rows after the app (another session) committed."""
+
+    def get(self, *a: Any, **k: Any) -> Any:
+        self.expire_all()
+        return super().get(*a, **k)
+
+    def query(self, *a: Any, **k: Any) -> Any:
+        self.expire_all()
+        return super().query(*a, **k)
+
+
 @pytest.fixture()
 def db(app_db: str) -> Iterator[Any]:
-    with SessionLocal() as s:
+    from tenderlens import db as dbm
+    with FreshSession(bind=dbm.engine, expire_on_commit=False) as s:
         yield s
 
 

@@ -44,8 +44,7 @@ def process_image(data: bytes) -> bytes:
             rgb = im.convert("RGB")
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError, SyntaxError) as e:
         raise UploadError("File is not a valid image") from e
-    clean = Image.new("RGB", rgb.size)
-    clean.putdata(list(rgb.getdata()))  # fresh pixel buffer: no metadata can be carried over
+    clean = Image.frombytes("RGB", rgb.size, rgb.tobytes())  # fresh pixel buffer: no metadata can be carried over
     out = io.BytesIO()
     clean.save(out, "JPEG", quality=85)
     return out.getvalue()

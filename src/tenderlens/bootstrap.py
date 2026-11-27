@@ -9,7 +9,8 @@ from sqlalchemy.orm import Session
 
 from . import models as m
 from .config import settings
-from .db import Base, engine
+from . import db as dbm
+from .db import Base
 from .indicators.engine import run_indicators
 from .ocds.ingest import get_dataset, ingest_file
 from .sources import seed_sources
@@ -23,7 +24,7 @@ def reference_date() -> date:
 
 
 def init_db() -> None:
-    Base.metadata.create_all(engine)
+    Base.metadata.create_all(dbm.engine)
 
 
 def load_demo(db: Session) -> m.IngestRun:
