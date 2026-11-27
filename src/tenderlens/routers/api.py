@@ -8,7 +8,8 @@ from fastapi.responses import JSONResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import analytics, exports, models as m, search
+from .. import analytics, exports, search
+from .. import models as m
 from ..config import settings
 from ..db import get_db
 from ..indicators.definitions import DEFS, DISCLAIMER

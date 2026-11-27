@@ -9,7 +9,8 @@ from pathlib import Path
 import typer
 from sqlalchemy import select
 
-from . import analytics, models as m
+from . import analytics
+from . import models as m
 from .bootstrap import init_db, load_demo, reference_date
 from .config import settings
 from .db import SessionLocal, rebind

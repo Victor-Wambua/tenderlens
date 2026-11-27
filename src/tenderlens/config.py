@@ -40,5 +40,5 @@ settings = Settings()
 
 
 def assert_safe_config() -> None:
-    if settings.is_prod_like and settings.secret_key == "dev-only-change-me":
+    if settings.is_prod_like and settings.secret_key == "dev-only-change-me":  # noqa: S105  # nosec B105 - sentinel comparison, not a credential
         raise RuntimeError("TL_SECRET_KEY must be set outside development")

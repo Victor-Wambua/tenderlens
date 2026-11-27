@@ -6,7 +6,8 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import analytics, models as m
+from . import analytics
+from . import models as m
 from .bootstrap import reference_date
 from .exports import indicator_results
 from .indicators.definitions import DEFS, DISCLAIMER

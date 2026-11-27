@@ -149,7 +149,7 @@ def test_i7_completeness_arithmetic_and_threshold():
     # entity 2: 5 tenders, each loses estimate & closing -> 3/5 each = 15/25 = 60%
     # entity 3: only 4 tenders with 0%: below min_tenders so not computed
     t, a, tid = [], [], 0
-    for e, lose in ((1, 0), (2, 2), (3, 5)):
+    for e, _lose in ((1, 0), (2, 2), (3, 5)):
         for k in range(5 if e != 3 else 4):
             tid += 1
             x = tender(tid, entity=e)

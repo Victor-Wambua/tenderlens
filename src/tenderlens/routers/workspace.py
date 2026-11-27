@@ -11,7 +11,8 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .. import analytics, corrections, models as m, reports, search
+from .. import analytics, corrections, reports, search
+from .. import models as m
 from ..db import get_db
 from ..indicators.engine import run_indicators
 from ..models import ROLES, now
@@ -442,7 +443,7 @@ def user_role(uid: int, request: Request, db: Session = Depends(get_db), user: U
     target = db.get(m.User, uid)
     if not target or role not in ROLES:
         raise HTTPException(404)
-    if target.role == "admin" and role != "admin" and db.scalar(select(func.count(m.User.id)).where(m.User.role == "admin", m.User.is_active.is_(True))) <= 1:
+    if target.role == "admin" and role != "admin" and (db.scalar(select(func.count(m.User.id)).where(m.User.role == "admin", m.User.is_active.is_(True))) or 0) <= 1:
         flash(request, "The last administrator cannot be demoted.", "bad")
         return RedirectResponse("/w/users", 303)
     old, target.role = target.role, role

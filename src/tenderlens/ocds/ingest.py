@@ -379,8 +379,9 @@ def _put_amend(db: Session, ct: m.Contract, ref: str, adate: str | None, kind: s
 
 def flag_outliers(db: Session, run: m.IngestRun) -> None:
     db.execute(delete(m.QualityIssue).where(m.QualityIssue.code == "OUTLIER_VALUE"))
-    rows = list(db.execute(select(m.Award.id, m.Award.value_minor, m.Tender.ocid).join(m.Tender, m.Tender.id == m.Award.tender_id)
-                           .where(m.Award.value_minor.is_not(None), m.Award.currency == "KES", m.Award.value_minor > 0)))
+    rows = [(aid, int(v), ocid) for aid, v, ocid in db.execute(
+        select(m.Award.id, m.Award.value_minor, m.Tender.ocid).join(m.Tender, m.Tender.id == m.Award.tender_id)
+        .where(m.Award.value_minor.is_not(None), m.Award.currency == "KES", m.Award.value_minor > 0)) if v is not None]
     if len(rows) < 10:
         return
     med = statistics.median(r[1] for r in rows)

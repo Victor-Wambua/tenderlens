@@ -1,6 +1,8 @@
 """Corrections workflow: public submission -> moderator decision -> change applied with full history."""
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -59,7 +61,7 @@ def apply_change(db: Session, record_type: str, record_id: int, field: str, valu
                  user: m.User, correction_id: int | None = None) -> m.RecordHistory:
     if field not in EDITABLE.get(record_type, set()):
         raise CorrectionError("Field not editable")
-    rec = db.get(MODELS[record_type], record_id)
+    rec: Any = db.get(MODELS[record_type], record_id)
     if rec is None:
         raise CorrectionError("Record not found")
     if record_type == "award" and field == "supplier_id":

@@ -7,9 +7,9 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import db as dbm
 from . import models as m
 from .config import settings
-from . import db as dbm
 from .db import Base
 from .indicators.engine import run_indicators
 from .ocds.ingest import get_dataset, ingest_file
@@ -31,7 +31,8 @@ def load_demo(db: Session) -> m.IngestRun:
     from .projects import seed_projects
     seed_sources(db)
     ds = db.scalar(select(m.SourceDataset).where(m.SourceDataset.slug == "synthetic-ocds"))
-    assert ds is not None
+    if ds is None:
+        raise RuntimeError("synthetic dataset missing from source registry")
     run = ingest_file(db, FIXTURE_DIR / "synthetic-ocds-releases.jsonl", ds, source_url="file://data/fixtures/synthetic-ocds-releases.jsonl")
     run_indicators(db, reference_date() if settings.reference_date else DEMO_REF_DATE)
     seed_projects(db)

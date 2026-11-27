@@ -45,13 +45,14 @@ addopts = "-q"
 markers = ["e2e: browser tests (need Chromium)"]
 
 [tool.ruff]
-line-length = 110
+line-length = 160
 src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "S", "UP"]
-ignore = ["S101", "B008"]
+ignore = ["S101", "B008", "E501"]
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["S"]
+"tests/*" = ["S", "E501", "B017", "E741", "I001"]
+"migrations/*" = ["E501", "I001", "UP"]
 
 [tool.mypy]
 python_version = "3.12"

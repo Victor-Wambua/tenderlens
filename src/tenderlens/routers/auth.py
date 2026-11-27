@@ -11,8 +11,25 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from ..config import settings
 from ..db import get_db
-from ..security import (audit, csrf_protect, decrypt, encrypt, hash_password, is_locked, limiter, needs_mfa, new_api_key,
-                        new_totp_secret, password_problems, register_failure, require, session_user, totp_uri, verify_password, verify_totp)
+from ..security import (
+    audit,
+    csrf_protect,
+    decrypt,
+    encrypt,
+    hash_password,
+    is_locked,
+    limiter,
+    needs_mfa,
+    new_api_key,
+    new_totp_secret,
+    password_problems,
+    register_failure,
+    require,
+    session_user,
+    totp_uri,
+    verify_password,
+    verify_totp,
+)
 from ..web import flash, render
 
 router = APIRouter(dependencies=[Depends(csrf_protect)])

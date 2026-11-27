@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from . import models as m
 
-SORTS = {"newest": m.Tender.published_date.desc(), "closing": m.Tender.closing_date.asc(),
+SORTS: dict[str, Any] = {"newest": m.Tender.published_date.desc(), "closing": m.Tender.closing_date.asc(),
          "value_desc": m.Tender.estimate_minor.desc(), "value_asc": m.Tender.estimate_minor.asc()}
 PAGE_SIZE = 10
 

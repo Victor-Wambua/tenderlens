@@ -84,8 +84,8 @@ def compute(db: Session, fy: str | None = None) -> dict[str, Any]:
     datasets = [{"slug": d.slug, "name": d.name, "data_class": d.data_class, "licence_status": d.licence_status}
                 for d in db.scalars(select(m.SourceDataset).where(m.SourceDataset.id.in_(select(T.dataset_id).distinct())).order_by(m.SourceDataset.slug))]
     issues = {code: n for code, n in db.execute(select(m.QualityIssue.code, func.count()).group_by(m.QualityIssue.code).order_by(m.QualityIssue.code))}
-    comp_pct = pct(int(fp), int(fa))
-    coverage = {
+    comp_pct = pct(int(fp or 0), int(fa or 0))
+    coverage: dict[str, Any] = {
         "tenders_in_scope": n_t, "tenders_with_estimate_pct": pct(n_t_est, n_t), "complete_tenders": n_complete,
         "complete_with_award_pct": pct(n_complete_aw, n_complete), "awards_in_scope": n_a, "awards_with_value_pct": pct(n_a_val, n_a),
         "awards_with_contract_pct": pct(n_a_ct, n_a), "awards_with_supplier_pct": pct(n_a_sup, n_a), "entities_reporting": ent_reporting,
@@ -110,8 +110,8 @@ def compute(db: Session, fy: str | None = None) -> dict[str, Any]:
     n_var = db.scalar(select(func.count(func.distinct(m.Amendment.contract_id))).where(m.Amendment.kind == "variation",
                                                                                           m.Amendment.contract_id.in_(select(C.id).where(*ct_scope)))) or 0
     aw_val = db.scalar(select(func.coalesce(func.sum(A.value_minor), 0)).where(*a_scope, A.value_minor.is_not(None))) or 0
-    kpis = {"recorded_award_value_minor": int(aw_val), "recorded_contract_original_value_minor": int(orig),
-            "recorded_contract_current_value_minor": int(cur), "contracts_with_value": int(nct), "contracts_with_variation": int(n_var)}
+    kpis = {"recorded_award_value_minor": int(aw_val or 0), "recorded_contract_original_value_minor": int(orig or 0),
+            "recorded_contract_current_value_minor": int(cur or 0), "contracts_with_value": int(nct or 0), "contracts_with_variation": int(n_var or 0)}
 
     def top(group_col: Any, name_col: Any, joiner: Any, n: int = 10) -> list[dict[str, Any]]:
         q = (select(group_col, name_col, func.count(A.id), func.coalesce(func.sum(A.value_minor), 0)).select_from(A).join(T, T.id == A.tender_id)
@@ -131,7 +131,7 @@ def compute(db: Session, fy: str | None = None) -> dict[str, Any]:
     # county: tenders + completeness (for the cartogram; hatch where coverage low)
     county_rows = db.execute(select(T.county, func.count(T.id), func.sum(passed), func.sum(applicable), func.coalesce(func.sum(T.estimate_minor), 0))
                              .where(*t_scope, T.county != "").group_by(T.county).order_by(T.county)).all()
-    by_county = [{"county": c, "tenders": n, "completeness_pct": pct(int(p), int(a)), "estimate_value_minor": int(v),
+    by_county = [{"county": c, "tenders": n, "completeness_pct": pct(int(p or 0), int(a or 0)), "estimate_value_minor": int(v),
                   "low_coverage": bool(a and p / a < LOW_COVERAGE)} for c, n, p, a, v in county_rows]
     no_county = db.scalar(select(func.count(T.id)).where(*t_scope, T.county == "")) or 0
 
@@ -145,7 +145,7 @@ def compute(db: Session, fy: str | None = None) -> dict[str, Any]:
         k = f"{y}-Q{(int(mo) - 1) // 3 + 1}"
         cur_q = quarters.setdefault(k, [0, 0])
         cur_q[0] += c
-        cur_q[1] += int(v)
+        cur_q[1] += int(v or 0)
     trend = [{"quarter": k, "awards": v[0], "value_minor": v[1]} for k, v in sorted(quarters.items())]
 
     out = {"version": VERSION, "fy": fy or "all", "period": list(bounds) if bounds else None, "coverage": coverage, "kpis": kpis,

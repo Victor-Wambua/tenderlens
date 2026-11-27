@@ -2,14 +2,12 @@ from __future__ import annotations
 
 import pyotp
 import pytest
-from fastapi.testclient import TestClient
 
 from tenderlens import models as m
-from tenderlens.app import app
 from tenderlens.config import settings
 from tenderlens.security import hash_password, limiter, password_problems, verify_password
 
-from .conftest import PASSWORD, TOTP_SECRET, csrf_of, login, post
+from .conftest import PASSWORD, TOTP_SECRET, csrf_of, post
 
 
 def signin(c, email, pw, nxt="/w"):
