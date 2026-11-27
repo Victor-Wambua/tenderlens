@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Report an error{% endblock %}
+{% block content %}
+<h1>Report an error or a missing record</h1>
+<p class="u-maxw">Corrections are reviewed by an editor who must record a reason for every decision. Accepted changes keep a full history. While a correction is open the record shows "correction under review".</p>
+{% if errors %}<div class="msg bad" role="alert" tabindex="-1" id="errsum"><b>Please fix:</b><ul class="err-list">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/corrections" class="card u-maxw" novalidate>{{ csrf() }}
+<div class="field"><label for="rt">Record type</label><select id="rt" name="record_type">{% for k in ['tender','supplier','award','contract','entity'] %}<option {{ 'selected' if (form.record_type or record_type) == k }}>{{ k }}</option>{% endfor %}</select></div>
+<div class="field"><label for="rid">Record number</label><input id="rid" name="record_id" inputmode="numeric" value="{{ record_id }}" required><p class="hint">The number at the end of the record's address.</p></div>
+<div class="field"><label for="kind">Kind of problem</label><select id="kind" name="kind">{% for k in kinds %}<option {{ 'selected' if form.kind == k }}>{{ k }}</option>{% endfor %}</select></div>
+<div class="field"><label for="desc">What is wrong, and what is your evidence?</label><textarea id="desc" name="description" required minlength="10" maxlength="4000">{{ form.description }}</textarea></div>
+<div class="field"><label for="pf">Field to change (optional)</label><select id="pf" name="proposed_field"><option value="">None - description only</option>{% for rt, fs in editable.items() %}{% for f in fs | sort %}<option value="{{ f }}" {{ 'selected' if form.proposed_field == f }}>{{ rt }}: {{ f }}</option>{% endfor %}{% endfor %}</select></div>
+<div class="field"><label for="pv">Proposed value</label><input id="pv" name="proposed_value" maxlength="300" value="{{ form.proposed_value }}"><p class="hint">For an award link, give the supplier number.</p></div>
+<div class="field"><label for="em">Your email{{ '' if user else ' (required)' }}</label><input id="em" type="email" name="email" value="{{ form.email }}" maxlength="255"></div>
+<button class="btn primary" type="submit">Submit correction</button></form>
+{% endblock %}

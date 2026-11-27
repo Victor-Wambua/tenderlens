@@ -1,0 +1,23 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf, coverage with context %}
+{% block title %}{{ r.title }}{% endblock %}
+{% block content %}
+<div class="report">
+<div class="row between no-print"><h1 class="u-mb0">{{ r.title }}</h1><div class="row">
+{% if r.status in ['draft','rejected'] and r.user_id == user.id %}<form method="post" action="/w/reports/{{ r.id }}/submit">{{ csrf() }}<button class="btn" type="submit">Submit for editorial review</button></form>{% endif %}
+{% if r.status == 'approved' %}<button class="btn primary" type="button" data-print>Print or save as PDF</button>{% endif %}</div></div>
+{% if r.status != 'approved' %}<div class="cov report-banner" role="note"><strong>Draft - not reviewed.</strong> Status: {{ r.status | replace('_',' ') }}. Do not publish or circulate until an editor has approved it. {% if r.decision_reason %}Editor's reason: {{ r.decision_reason }}{% endif %}</div>
+{% else %}<p class="chip chip-ok no-print">Approved {{ r.decision_reason }}</p>{% endif %}
+<h1 class="print-only">{{ r.title }}</h1>
+<p class="small muted">Generated {{ s.generated_on }} &middot; methodology v{{ s.methodology_version }} &middot; indicators computed against {{ s.indicator_run_reference_date }}</p>
+<h2>Coverage</h2>{{ coverage(s.coverage_statement) }}
+<h2>Indicator statement</h2><p><span class="ind-note">{{ s.disclaimer }}</span></p>
+<h2>Records</h2>
+{% for it in s['items'] %}<section class="card u-mt"><h3>{{ it.label }}</h3><p class="small mono">{{ it.type }} #{{ it.id }} &middot; {{ request.url.scheme }}://{{ request.url.netloc }}{{ it.url }}</p>
+<dl class="kv">{% for k, v in it.facts.items() %}<dt>{{ k }}</dt><dd>{{ v }}</dd>{% endfor %}</dl>
+{% for i in it.indicators %}<div class="ind u-mt2"><b>{{ i.id }} {{ i.name }}</b> - confidence {{ i.confidence }}, computed {{ i.computed_on }}<br>{{ i.explanation }}<br><span class="ind-note">{{ s.disclaimer }}</span></div>{% endfor %}
+{% if it.note %}<p><b>Editor's note:</b> {{ it.note }}</p>{% endif %}
+<div class="prov"><span>Dataset: <b>{{ it.source.dataset }}</b></span><span>Class: {{ it.source.data_class }}</span>{% if it.source.retrieved_at %}<span>Retrieved: <code>{{ it.source.retrieved_at }}</code></span>{% endif %}{% if it.source.content_hash %}<span>Hash: <code>{{ it.source.content_hash[:16] }}</code></span>{% endif %}<span>Licence status: {{ it.source.licence_status }}</span></div></section>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="/static/js/print.js"></script>{% endblock %}

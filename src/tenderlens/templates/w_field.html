@@ -1,0 +1,27 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf, chip with context %}
+{% block title %}Field submissions{% endblock %}
+{% block content %}
+<h1>Field submissions</h1>
+{% if mod %}<h2>Moderation queue</h2>
+{% for o in pending %}<section class="evid citizen"><div class="row between"><b>#{{ o.id }} {{ o.project.name }}</b>{{ chip('Citizen observation - not an official finding','cit') }}</div>
+<p class="small mono">{{ o.observed_at }} &middot; status: {{ o.reported_status }}</p><p>{{ o.text }}</p>{% if o.photo_path %}<img class="photo" src="/media/observations/{{ o.photo_path }}" width="260" alt="Submitted photo (metadata removed)">{% endif %}
+<form method="post" action="/w/field/{{ o.id }}/decide" class="row u-mt2">{{ csrf() }}<select name="decision" aria-label="Decision"><option value="approve">Approve</option><option value="reject">Reject</option></select><input name="reason" placeholder="Reason (required to reject)" maxlength="500"><button class="btn" type="submit">Decide</button></form></section>
+{% else %}<div class="empty"><p>No observations are waiting.</p></div>{% endfor %}{% endif %}
+{% if user.role in ['contributor','moderator','admin'] %}
+<h2 class="u-mt5">Submit an observation</h2>
+<div class="cov" role="note"><strong>Before you submit.</strong> Photograph only the site. Avoid faces and vehicle number plates. Photo metadata (including location) is removed on upload. Observations are published only after moderation and are always labelled as citizen observations.</div>
+{% if errors %}<div class="msg bad u-mt2" role="alert"><b>Please fix:</b><ul class="err-list">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/w/field" enctype="multipart/form-data" class="card u-maxw u-mt2" novalidate>{{ csrf() }}
+<div class="field"><label for="p">Project</label><select id="p" name="project_id">{% for p in projects %}<option value="{{ p.id }}" {{ 'selected' if form.project_id == p.id }}>{{ p.name }} ({{ p.county }})</option>{% endfor %}</select></div>
+<div class="field"><label for="oa">Observed at</label><input id="oa" type="datetime-local" name="observed_at" value="{{ form.observed_at }}" required></div>
+<div class="field"><label for="rs">Reported status</label><select id="rs" name="reported_status">{% for s in ['not started','ongoing','stalled','complete','other'] %}<option {{ 'selected' if form.reported_status == s }}>{{ s }}</option>{% endfor %}</select></div>
+<div class="field"><label for="tx">What did you see?</label><textarea id="tx" name="text" required minlength="10" maxlength="2000">{{ form.text }}</textarea></div>
+<div class="row"><div class="field"><label for="la">Latitude (optional)</label><input id="la" name="lat" inputmode="decimal" value="{{ form.lat }}"></div><div class="field"><label for="lo">Longitude (optional)</label><input id="lo" name="lon" inputmode="decimal" value="{{ form.lon }}"></div></div>
+<div class="field"><label for="dr">Document reference (optional)</label><input id="dr" name="document_ref" maxlength="300" value="{{ form.document_ref }}"></div>
+<div class="field"><label for="ph">Photo (JPEG or PNG, up to 5 MB)</label><input id="ph" type="file" name="photo" accept="image/jpeg,image/png"></div>
+<div class="field"><label class="check"><input type="checkbox" name="consent" value="1"> <span>I took this photo myself and avoided identifiable faces and number plates.</span></label></div>
+<button class="btn primary" type="submit">Submit for review</button></form>
+{% else %}<div class="cov u-mt"><strong>Field contributor role required.</strong> Ask an administrator to grant it if you work with a verified field network.</div>{% endif %}
+{% if mine %}<h2 class="u-mt5">My submissions</h2><div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Project</th><th>Observed</th><th>Status</th><th>Moderator note</th></tr></thead><tbody>{% for o in mine %}<tr><td data-l="Project">{{ o.project.name }}</td><td data-l="Observed" class="mono">{{ o.observed_at.strftime('%Y-%m-%d') }}</td><td data-l="Status">{{ o.status }}</td><td data-l="Note">{{ o.moderation_reason }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Entities{% endblock %}
+{% block content %}
+<h1>Procuring entities</h1>
+{% if rows %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Entity</th><th>County</th><th class="n">Tender records</th></tr></thead><tbody>
+{% for e, n in rows %}<tr><td data-l="Entity"><a class="t" href="/entities/{{ e.id }}">{{ e.name }}</a></td><td data-l="County">{{ e.county | val }}</td><td class="n" data-l="Tenders">{{ n }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><h2>No entities loaded</h2></div>{% endif %}
+{% endblock %}

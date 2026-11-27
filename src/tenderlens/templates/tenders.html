@@ -1,0 +1,64 @@
+{% extends ("ws.html" if workspace else "base.html") %}
+{% from "macros.html" import csrf, pager, dclass, chip with context %}
+{% block title %}{{ 'Advanced search' if workspace else 'Tenders' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Advanced search' if workspace else 'Tender discovery' }}</h1>
+<p class="muted u-maxw">Search tenders and awards from loaded datasets. Filters are kept in the address so a search can be shared or saved.</p>
+<button class="btn filter-toggle u-mt2" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+<div class="sheet-bg" id="sheet-bg"></div>
+<div class="layout-search u-mt">
+  <form class="filters" id="filters" method="get" action="{{ '/w/search' if workspace else '/tenders' }}" aria-label="Filters">
+    <h2>Filter</h2>
+    <div class="field"><label for="q">Keywords</label><input id="q" name="q" type="search" value="{{ f.q }}" maxlength="200"></div>
+    <div class="field"><label for="entity_id">Procuring entity</label><select id="entity_id" name="entity_id"><option value="">All</option>
+      {% for e in entities %}<option value="{{ e.id }}" {{ 'selected' if f.entity_id == e.id }}>{{ e.name }}</option>{% endfor %}</select></div>
+    {% for key, label in [('county','County'),('sector','Sector'),('category','Category'),('method','Procurement method'),('status','Status')] %}
+    <div class="field"><label for="{{ key }}">{{ label }}</label><select id="{{ key }}" name="{{ key }}"><option value="">All</option>
+      {% for v in facets[key] %}<option {{ 'selected' if f[key] == v }}>{{ v }}</option>{% endfor %}</select></div>{% endfor %}
+    <div class="field"><label for="published_from">Published from</label><input id="published_from" name="published_from" type="date" value="{{ f.published_from }}"></div>
+    <div class="field"><label for="published_to">Published to</label><input id="published_to" name="published_to" type="date" value="{{ f.published_to }}"></div>
+    <div class="field"><label for="closing_within">Closing within (days)</label><input id="closing_within" name="closing_within" type="number" min="0" max="3650" inputmode="numeric" value="{{ f.closing_within if f.closing_within is not none else '' }}"></div>
+    <div class="field"><label for="value_min">Estimate min (KES)</label><input id="value_min" name="value_min" type="number" min="0" inputmode="numeric" value="{{ f.value_min if f.value_min is not none else '' }}"></div>
+    <div class="field"><label for="value_max">Estimate max (KES)</label><input id="value_max" name="value_max" type="number" min="0" inputmode="numeric" value="{{ f.value_max if f.value_max is not none else '' }}"></div>
+    <div class="field"><label for="sort">Sort</label><select id="sort" name="sort">
+      {% for v, l in [('newest','Newest published'),('closing','Closing soonest'),('value_desc','Estimate high to low'),('value_asc','Estimate low to high')] %}<option value="{{ v }}" {{ 'selected' if f.sort == v }}>{{ l }}</option>{% endfor %}</select></div>
+    <div class="row"><button class="btn primary" type="submit">Apply</button><a class="btn" href="{{ '/w/search' if workspace else '/tenders' }}">Clear</a><button class="btn filter-toggle" id="filters-done" type="button">Done</button></div>
+  </form>
+  <section aria-live="polite">
+    <div class="row between"><p class="u-mb0"><b>{{ res.total }}</b> tender{{ '' if res.total == 1 else 's' }} found</p>
+      <div class="row">
+        {% if user %}<button class="btn sm" type="button" data-open-dialog="save-dlg">Save search</button>{% else %}<a class="btn sm" href="/signin?next=/tenders">Sign in to save search</a>{% endif %}
+        {% if user and user.role in ['analyst','moderator','admin'] %}<a class="btn sm" href="/export/tenders.csv?{{ qs | urlencode_dict(1) }}">Export CSV</a><a class="btn sm" href="/export/tenders.json?{{ qs | urlencode_dict(1) }}">Export JSON</a>{% endif %}
+      </div></div>
+    {% if res.excluded_no_value %}<div class="cov u-mt2" role="note"><strong>Coverage limitation.</strong> {{ res.excluded_no_value }} tender(s) matching your other filters were excluded from this value filter because no estimate was published.</div>{% endif %}
+    {% if res.total == 0 %}
+      <div class="empty u-mt"><h2>No tenders match these filters</h2><p>Try removing a filter, widening the dates, or searching fewer words. The loaded data may also not cover this entity or county yet - see <a href="/sources">Sources and coverage</a>.</p></div>
+    {% else %}
+    {% if workspace %}
+    <form method="post" action="/w/collections/add" id="bulk" class="u-mt2">{{ csrf() }}<input type="hidden" name="item_type" value="tender">
+    {% endif %}
+    <ul class="res u-mt">
+      {% for t in res.rows %}
+      <li {% if t.status == 'active' and t.closing_date %}class="closing"{% endif %}>
+        <div class="row between"><span class="folio">{{ t.ocid }}</span><span>{{ chip(t.status or 'status not published', 'ok' if t.status == 'active' else 'plain') }} {{ dclass(t.data_class) }}</span></div>
+        <h3><a href="/tenders/{{ t.id }}">{{ t.title }}</a></h3>
+        <div class="meta"><span><b>{{ t.entity.name if t.entity else 'Entity not published' }}</b></span><span>{{ t.county or 'County not published' }}</span><span>{{ t.sector or 'Sector not published' }}</span><span>{{ t.category or '-' }}</span><span>{{ t.method or 'Method not published' }}</span><span>Estimate: <b class="mono">{{ t.estimate_minor | kes }}</b></span><span>Closes: <b class="mono">{{ t.closing_date or 'Not published' }}</b></span></div>
+      </li>{% endfor %}
+    </ul>
+    {% if workspace %}
+      <fieldset class="u-mt"><legend>Add to evidence collection (current page)</legend>
+      <div class="row">{% if collections %}<label class="sr-only" for="col">Collection</label><select id="col" name="collection_id" class="u-maxw">{% for c in collections %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select><p class="hint">Use each tender page to add items individually.</p>{% else %}<p class="hint">Create a collection first under Evidence collections.</p>{% endif %}</div></fieldset>
+    </form>
+    {% endif %}
+    {{ pager(res.page, res.pages, qs, '/w/search' if workspace else '/tenders') }}
+    {% endif %}
+  </section>
+</div>
+{% if user %}
+<dialog id="save-dlg" aria-labelledby="save-t"><form method="post" action="/w/saved">{{ csrf() }}
+  <div class="dlg-h"><h2 id="save-t">Save this search</h2></div>
+  <div class="dlg-b"><div class="field"><label for="sname">Name</label><input id="sname" name="name" required maxlength="120"></div>
+  <input type="hidden" name="qs" value="{{ qs | urlencode_dict(1) }}"><p class="hint">Saved searches count new matches next time you open them.</p></div>
+  <div class="dlg-f"><button class="btn" type="button" data-close-dialog>Cancel</button><button class="btn primary" type="submit">Save</button></div></form></dialog>
+{% endif %}
+{% endblock %}

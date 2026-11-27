@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "macros.html" import indicator_card, chip with context %}
+{% block title %}{{ e.name }}{% endblock %}
+{% block content %}
+<p class="folio">Procuring entity</p><h1>{{ e.name }}</h1>
+<div class="grid g2">
+<section class="card"><h2>Publication completeness</h2>
+{% if completeness is not none %}<meter min="0" max="100" low="75" high="100" optimum="100" value="{{ completeness }}" aria-label="Field completeness {{ completeness }} percent"></meter>
+<p><b class="mono">{{ completeness }}%</b> of applicable fields populated across {{ n }} tender records (reference 75%).</p>
+<p class="small muted">Measures how complete the published records are, not how many notices an entity should have published. See <a href="/indicators/I7">I7</a>.</p>{% else %}<p class="notpub">No tender records.</p>{% endif %}
+<dl class="kv"><dt>County</dt><dd>{{ e.county | val }}</dd><dt>Identifier</dt><dd class="mono">{{ (e.identifier_scheme ~ '/' ~ e.identifier_id) if e.identifier_id else 'Not published' }}</dd></dl></section>
+<section class="card"><h2>Awards by supplier</h2>{% if by_sup %}<div class="tbl-wrap"><table><thead><tr><th>Supplier</th><th class="n">Awards</th><th class="n">Value</th></tr></thead><tbody>
+{% for sid, name, n_, v in by_sup %}<tr><td><a href="/suppliers/{{ sid }}">{{ name }}</a></td><td class="n">{{ n_ }}</td><td class="n">{{ v | kes }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="notpub">No awards recorded.</p>{% endif %}</section>
+</div>
+<h2 class="u-mt5">Indicators</h2>
+{% set all = inds + pair %}{% if all %}<div class="stack">{% for r in all %}{{ indicator_card(r) }}{% endfor %}</div>{% else %}<div class="empty"><p>No entity indicators are triggered.</p></div>{% endif %}
+<h2 class="u-mt5">Tender records</h2>
+<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Tender</th><th>Status</th><th class="n">Estimate</th></tr></thead><tbody>
+{% for t in tenders %}<tr><td data-l="Tender"><a class="t" href="/tenders/{{ t.id }}">{{ t.title }}</a></td><td data-l="Status">{{ t.status }}</td><td class="n" data-l="Estimate">{{ t.estimate_minor | kes }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

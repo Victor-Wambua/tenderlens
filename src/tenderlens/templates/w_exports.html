@@ -1,0 +1,8 @@
+{% extends "ws.html" %}
+{% block title %}Exports{% endblock %}
+{% block content %}
+<h1>Exports</h1>
+<div class="cov" role="note"><strong>Reuse limits.</strong> Exports always include provenance columns, the coverage statement and the licence status (undeclared - reuse rights to be confirmed with PPRA). Research use only. Commercial and full-dataset exports are {{ 'ENABLED by configuration' if settings.commercial_exports else 'disabled until PPRA confirms reuse in writing' }}.</div>
+<p class="u-mt">Create an export from <a href="/w/search">Advanced search</a> (Export CSV / JSON). Limit {{ 5000 }} rows. API keys are under <a href="/account">Profile and security</a>.</p>
+{% if logs %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>When</th><th>Kind</th><th>Format</th><th class="n">Rows</th></tr></thead><tbody>{% for l in logs %}<tr><td data-l="When" class="mono">{{ l.created_at.strftime('%Y-%m-%d %H:%M') }}</td><td data-l="Kind">{{ l.kind }}</td><td data-l="Format">{{ l.fmt }}</td><td class="n" data-l="Rows">{{ l.row_count }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><p>No exports yet.</p></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import pager with context %}
+{% block title %}Contracts{% endblock %}
+{% block content %}
+<h1>Contracts</h1>
+<form class="searchbar" method="get" action="/contracts" role="search"><label class="sr-only" for="cq">Search contracts</label><input id="cq" name="q" value="{{ q }}" type="search" placeholder="Search contract titles"><button class="btn primary" type="submit">Search</button></form>
+<p class="muted u-mt2">{{ total }} contracts. Current value = published original value plus recorded variations.</p>
+{% if rows %}
+<div class="tbl-wrap u-mt"><table class="stack-m"><thead><tr><th>Contract</th><th>Supplier</th><th class="n">Original</th><th class="n">Current</th><th class="n">Variation</th><th class="n">Indicators</th></tr></thead><tbody>
+{% for v in rows %}<tr><td data-l="Contract"><a class="t" href="/contracts/{{ v.c.id }}">{{ v.c.title }}</a></td>
+<td data-l="Supplier">{% if v.c.award.supplier %}<a href="/suppliers/{{ v.c.award.supplier.id }}">{{ v.c.award.supplier.name }}</a>{% else %}<span class="notpub">Not published</span>{% endif %}</td>
+<td class="n" data-l="Original">{{ v.c.value_minor | kes }}</td><td class="n" data-l="Current">{{ v.current | kes }}</td><td class="n" data-l="Variation">{{ ('%+.1f%%' % v.pct) if v.pct is not none else 'n/a' }}</td><td class="n" data-l="Indicators">{{ v.n_ind }}</td></tr>{% endfor %}
+</tbody></table></div>{{ pager(page, pages, {'q': q}, '/contracts') }}
+{% else %}<div class="empty u-mt"><h2>No contracts found</h2><p>Awards without a published contract are not listed here.</p></div>{% endif %}
+{% endblock %}

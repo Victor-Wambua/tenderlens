@@ -1,0 +1,19 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf, dclass with context %}
+{% block title %}Ingestion{% endblock %}
+{% block content %}
+<h1>Ingestion</h1>
+<div class="cov" role="note"><strong>Live fetching is not done from this page.</strong> Registry files are fetched only by the documented CLI command (<code>tenderlens fetch-registry</code>), which respects robots, rate limits and caching and refuses to run until terms have been reviewed. The PPRA dataset licence is <b>undeclared</b>.</div>
+<section class="card u-mt"><h2>Import an OCDS file</h2>
+<form method="post" action="/w/ingestion" enctype="multipart/form-data" class="stack" novalidate>{{ csrf() }}
+<div class="field"><label for="ds">Dataset</label><select id="ds" name="dataset_id">{% for d in datasets %}<option value="{{ d.id }}">{{ d.name }} ({{ d.data_class }})</option>{% endfor %}</select></div>
+<div class="field"><label for="su">Source URL (provenance)</label><input id="su" name="source_url" maxlength="600"></div>
+<div class="field"><label for="f">OCDS release package (.json), JSON Lines (.jsonl) or .gz</label><input id="f" type="file" name="file" required accept=".json,.jsonl,.ndjson,.gz"></div>
+<div class="field"><label class="check"><input type="checkbox" name="ack_licence" value="1"> <span>I acknowledge that reuse rights for datasets with an undeclared licence are unconfirmed.</span></label></div>
+<button class="btn primary" type="submit">Run import</button></form>
+<form method="post" action="/w/indicators/recompute" class="u-mt">{{ csrf() }}<button class="btn" type="submit">Recompute indicators</button></form></section>
+<h2 class="u-mt5">Runs</h2>
+{% if runs %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Run</th><th>File</th><th>Status</th><th>Counts</th><th>Error</th></tr></thead><tbody>{% for r in runs %}<tr><td data-l="Run">#{{ r.id }} <span class="small mono">{{ r.started_at.strftime('%Y-%m-%d %H:%M') }}</span></td><td data-l="File">{{ r.file_name }}<br><span class="small mono">{{ r.file_hash[:12] }}</span></td><td data-l="Status"><span class="chip {{ 'chip-ok' if r.status == 'succeeded' else 'chip-bad' }}">{{ r.status }}</span></td><td data-l="Counts" class="small mono">{{ r.counts }}</td><td data-l="Error">{{ r.error }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><p>No runs yet.</p></div>{% endif %}
+<h2 class="u-mt5">Quality issues</h2>
+{% if issues %}<div class="tbl-wrap"><table><thead><tr><th>Code</th><th>Severity</th><th class="n">Records</th></tr></thead><tbody>{% for c, s, n in issues %}<tr><td class="mono">{{ c }}</td><td>{{ s }}</td><td class="n">{{ n }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

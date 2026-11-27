@@ -402,3 +402,17 @@ class OfficialDocument(Base):
     record_type: Mapped[str] = mapped_column(String(20), default="")
     record_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     imported_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+
+
+class Report(Base):
+    """Source-linked report built from an evidence collection. Frozen snapshot; download only after editorial approval."""
+    __tablename__ = "reports"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    title: Mapped[str] = mapped_column(String(200))
+    collection_id: Mapped[int | None] = mapped_column(ForeignKey("collections.id"), nullable=True)
+    status: Mapped[str] = mapped_column(String(12), default="draft", index=True)  # draft/in_review/approved/rejected
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSON)
+    decided_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    decision_reason: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)

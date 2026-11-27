@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, prov, chip, dclass with context %}
+{% block title %}{{ t.title }}{% endblock %}
+{% block content %}
+<p class="folio">{{ t.ocid }}</p>
+<h1>{{ t.title }}</h1>
+<p>{{ chip(t.status or 'status not published', 'ok' if t.status == 'active' else 'plain') }} {{ dclass(t.data_class) }}
+{% if open_corr %}<span class="chip chip-ind">Correction under review ({{ open_corr }})</span>{% endif %}
+{% if days_left is not none %}<span class="chip {{ 'chip-bad' if days_left <= 7 else 'chip-plain' }}">Closes in {{ days_left }} day{{ '' if days_left == 1 else 's' }}</span>{% endif %}</p>
+<div class="grid gc">
+<section class="card"><h2>Facts</h2><dl class="kv">
+  <dt>Procuring entity</dt><dd>{% if t.entity %}<a href="/entities/{{ t.entity.id }}">{{ t.entity.name }}</a>{% else %}<span class="notpub">Not published</span>{% endif %}</dd>
+  <dt>County</dt><dd>{{ t.county | val }}</dd><dt>Sector</dt><dd>{{ t.sector | val }}</dd><dt>Category</dt><dd>{{ t.category | val }}</dd>
+  <dt>Method</dt><dd>{{ t.method | val }}</dd><dt>Published</dt><dd class="mono">{{ t.published_date | val }}</dd><dt>Closing date</dt><dd class="mono">{{ t.closing_date | val }}</dd>
+  <dt>Estimate</dt><dd class="mono">{{ t.estimate_minor | kes }}</dd><dt>Tenderers</dt><dd>{{ t.number_of_tenderers | val }}</dd></dl>
+  {% if t.description %}<p class="u-mt">{{ t.description }}</p>{% endif %}
+  {{ prov(t.dataset.name, t.ocid, raw.retrieved_at.isoformat() if raw else '', t.data_class, t.dataset.licence_status, raw.content_hash if raw else '') }}
+</section>
+<section class="card"><h2>Award and contract</h2>
+{% if t.awards %}{% for a in t.awards %}
+  <dl class="kv"><dt>Supplier</dt><dd>{% if a.supplier %}<a href="/suppliers/{{ a.supplier.id }}">{{ a.supplier.name }}</a>{% else %}<span class="notpub">Not published</span>{% endif %}</dd>
+  <dt>Award value</dt><dd class="mono">{{ a.value_minor | kes }}</dd><dt>Award date</dt><dd class="mono">{{ a.awarded_date | val }}</dd>
+  <dt>Link evidence</dt><dd><span class="chip chip-plain">{{ a.link_method or 'none' }}</span> <span class="chip chip-plain">confidence: {{ a.link_confidence or 'n/a' }}</span>{% if a.link_locked %} <span class="chip chip-ok">manually confirmed</span>{% endif %}<br><span class="small muted">{{ a.link_evidence }}</span></dd></dl>
+{% endfor %}{% for c in contracts %}<p><a class="btn sm" href="/contracts/{{ c.id }}">View contract history</a></p>{% endfor %}
+{% else %}<p class="notpub">No award is published for this tender in the loaded data. This may be a coverage gap rather than a missing award.</p>{% endif %}
+</section></div>
+<div class="grid g2 u-mt">
+<section class="card"><h2>About bidding</h2><p>TenderLens does not submit bids or represent businesses. Follow the procuring entity's official channel to bid.</p></section>
+<section class="card no-print"><h2>Actions</h2>
+  {% if user and collections %}<form method="post" action="/w/collections/add" class="row">{{ csrf() }}<input type="hidden" name="item_type" value="tender"><input type="hidden" name="item_id" value="{{ t.id }}">
+    <label class="sr-only" for="col">Collection</label><select id="col" name="collection_id">{% for c in collections %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select><button class="btn" type="submit">Add to collection</button></form>
+  {% elif user %}<p class="small"><a href="/w/collections">Create an evidence collection</a> to save this record.</p>{% else %}<p class="small"><a href="/signin?next=/tenders/{{ t.id }}">Sign in</a> to add this record to an evidence collection.</p>{% endif %}
+  <p class="u-mt"><a href="/corrections?record_type=tender&record_id={{ t.id }}">Report an error in this record</a></p></section></div>
+{% endblock %}

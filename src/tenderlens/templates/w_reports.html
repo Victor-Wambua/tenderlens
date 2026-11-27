@@ -1,0 +1,12 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<p class="u-maxw">Reports are built from an evidence collection. Coverage, source and licence status, and the indicator disclaimer are locked on. A report is a frozen snapshot and can be downloaded or printed as final only after editorial approval.</p>
+<form method="post" action="/w/reports" class="row">{{ csrf() }}<div class="field u-mb0"><label for="c">Collection</label><select id="c" name="collection_id">{% for c in cols %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div><div class="field u-mb0"><label for="t">Title</label><input id="t" name="title" maxlength="200"></div><button class="btn primary" type="submit" {{ 'disabled' if not cols }}>Build report</button></form>
+{% if rows %}<div class="tbl-wrap u-mt"><table class="stack-m"><thead><tr><th>Title</th><th>Status</th><th>Created</th></tr></thead><tbody>{% for r in rows %}<tr><td data-l="Title"><a class="t" href="/w/reports/{{ r.id }}">{{ r.title }}</a></td><td data-l="Status">{{ r.status | replace('_',' ') }}</td><td data-l="Created">{{ r.created_at.strftime('%Y-%m-%d') }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty u-mt"><p>No reports yet.</p></div>{% endif %}
+{% if review %}<h2 class="u-mt5">Awaiting editorial review</h2>{% for r in review %}<form method="post" action="/w/reports/{{ r.id }}/decide" class="card row">{{ csrf() }}<a href="/w/reports/{{ r.id }}">{{ r.title }}</a>
+<select name="decision" aria-label="Decision"><option value="approve">Approve</option><option value="reject">Reject</option></select><input name="reason" placeholder="Reason (required)" required minlength="5"><button class="btn" type="submit">Decide</button></form>{% endfor %}{% endif %}
+{% endblock %}

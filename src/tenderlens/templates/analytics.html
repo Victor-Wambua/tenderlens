@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "macros.html" import coverage, bars, cartogram with context %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+<h1>Analytics</h1>
+<form class="row" method="get" aria-label="Period"><div class="field u-mb0"><label for="fy">Financial year (July-June)</label><select id="fy" name="fy"><option value="">All loaded years</option>{% for y in fys %}<option {{ 'selected' if y == fy }}>{{ y }}</option>{% endfor %}</select></div>
+<div class="field u-mb0"><label for="compare">Compare with</label><select id="compare" name="compare"><option value="">None</option>{% for y in fys %}<option {{ 'selected' if y == compare }}>{{ y }}</option>{% endfor %}</select></div>
+<div class="field u-mb0"><label for="metric">Map shows</label><select id="metric" name="metric"><option value="tenders" {{ 'selected' if metric == 'tenders' }}>Tender records</option><option value="coverage" {{ 'selected' if metric == 'coverage' }}>Field completeness %</option></select></div>
+<button class="btn primary" type="submit">Update</button></form>
+<div class="u-mt">{{ coverage(a.coverage.statement) }}</div>
+<div class="grid g4 u-mt">
+  <div class="stat"><div class="v">{{ a.kpis.recorded_contract_current_value_minor | kes(True) }}</div><div class="l">recorded contract value (current)</div><div class="s">{{ a.kpis.contracts_with_value }} contracts with a value &middot; not a national total</div></div>
+  <div class="stat"><div class="v">{{ a.kpis.recorded_award_value_minor | kes(True) }}</div><div class="l">recorded award value</div><div class="s">{{ a.coverage.awards_with_value_pct if a.coverage.awards_with_value_pct is not none else 'n/a' }}% of awards publish a value</div></div>
+  <div class="stat"><div class="v">{{ a.kpis.contracts_with_variation }}</div><div class="l">contracts with recorded variations</div></div>
+  <div class="stat"><div class="v">{{ a.coverage.field_completeness_pct if a.coverage.field_completeness_pct is not none else 'n/a' }}%</div><div class="l">publication field completeness</div><div class="s">{{ a.coverage.entities_below_75pct_completeness }} of {{ a.coverage.entities_reporting }} entities below 75%</div></div>
+</div>
+{% if b %}<div class="card u-mt"><h2>Comparison: {{ fy or 'all years' }} vs {{ compare }}</h2><div class="tbl-wrap"><table><thead><tr><th>Measure</th><th class="n">{{ fy or 'All' }}</th><th class="n">{{ compare }}</th></tr></thead><tbody>
+{% for label, key in [('Recorded award value','recorded_award_value_minor'),('Recorded contract value (current)','recorded_contract_current_value_minor')] %}<tr><td>{{ label }}</td><td class="n">{{ a.kpis[key] | kes(True) }}</td><td class="n">{{ b.kpis[key] | kes(True) }}</td></tr>{% endfor %}
+{% for label, key in [('Tender records in scope','tenders_in_scope'),('Awards in scope','awards_in_scope'),('Field completeness %','field_completeness_pct'),('Awards publishing a value %','awards_with_value_pct')] %}<tr><td>{{ label }}</td><td class="n">{{ a.coverage[key] | val('n/a') }}</td><td class="n">{{ b.coverage[key] | val('n/a') }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="u-mt2">{{ coverage(b.coverage.statement) }}</div></div>{% endif %}
+<div class="grid gc u-mt5">
+  <section class="card chart-card"><h2>Recorded award value by entity (top 10)</h2>{% if a.by_entity %}{{ bars(a.by_entity, 'Recorded award value by entity') }}{% else %}<p class="notpub">No awards in scope.</p>{% endif %}<p class="small muted">Source: loaded datasets. Coverage as stated above.</p></section>
+  <section class="card chart-card"><h2>Recorded award value by supplier (top 10)</h2>{% if a.by_supplier %}{{ bars(a.by_supplier, 'Recorded award value by supplier') }}{% else %}<p class="notpub">No awards in scope.</p>{% endif %}<p class="small muted">Frequency of awards is not evidence of misconduct.</p></section>
+  <section class="card chart-card"><h2>By sector</h2>{% if a.by_sector %}{{ bars(a.by_sector, 'Recorded award value by sector') }}{% else %}<p class="notpub">None.</p>{% endif %}</section>
+  <section class="card chart-card"><h2>By procurement method</h2>{% if a.by_method %}{{ bars(a.by_method, 'Recorded award value by procurement method') }}{% else %}<p class="notpub">None.</p>{% endif %}</section>
+  <section class="card chart-card"><h2>Quarterly trend of awards</h2>{% if a.trend %}{{ bars(a.trend, 'Recorded award value by quarter', label='quarter') }}{% else %}<p class="notpub">None.</p>{% endif %}</section>
+  <section class="card chart-card"><h2>County tile map</h2>
+    {% set rows = {} %}{% set ns = namespace(vmax=0) %}
+    {% for r in a.by_county %}{% set val = r.tenders if metric == 'tenders' else (r.completeness_pct or 0) %}{% if val > ns.vmax %}{% set ns.vmax = val %}{% endif %}
+      {% set _ = rows.update({r.county: {'value': val, 'label': (r.tenders ~ ' tender records, completeness ' ~ (r.completeness_pct or 'n/a') ~ '%'), 'low': r.low_coverage}}) %}{% endfor %}
+    {{ cartogram(rows, metric, ns.vmax) }}
+    <p class="small muted">Schematic cartogram, not to scale. {{ a.tenders_without_county }} tender(s) have no county published and are not shown. Colour is also written in each tile.</p>
+    <details class="tbl-toggle"><summary>View as table</summary><div class="tbl-wrap"><table><thead><tr><th>County</th><th class="n">Tenders</th><th class="n">Completeness</th></tr></thead><tbody>{% for r in a.by_county %}<tr><td>{{ r.county }}</td><td class="n">{{ r.tenders }}</td><td class="n">{{ r.completeness_pct | val('n/a') }}%{{ ' (low)' if r.low_coverage }}</td></tr>{% endfor %}</tbody></table></div></details></section>
+</div>
+<p class="small muted u-mt">Calculation version {{ a.version }}. Reproducible: the same data and filters give the same figures; snapshots store inputs and a result hash.</p>
+{% endblock %}

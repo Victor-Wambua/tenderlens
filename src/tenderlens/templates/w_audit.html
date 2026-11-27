@@ -1,0 +1,7 @@
+{% extends "ws.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1><p class="muted">Append-only. Most recent 200 events.</p>
+<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead><tbody>
+{% for a in rows %}<tr><td data-l="When" class="mono">{{ a.at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td data-l="Actor">{{ a.actor_label or 'anonymous' }}</td><td data-l="Action" class="mono">{{ a.action }}</td><td data-l="Target">{{ a.target }}</td><td data-l="Detail">{{ a.detail }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

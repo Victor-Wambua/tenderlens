@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "macros.html" import coverage, chip with context %}
+{% block title %}Search public procurement{% endblock %}
+{% block content %}
+<section class="hero"><p class="eyebrow">Kenya first &middot; source-linked &middot; coverage-aware</p>
+  <h1>Public procurement, searchable and checkable.</h1>
+  <p class="lead">Tenders, awards, contracts and suppliers from published records, with transparent indicators for further investigation.</p>
+  <form class="searchbar" action="/tenders" method="get" role="search"><label class="sr-only" for="hq">Search tenders</label>
+  <input id="hq" name="q" type="search" placeholder="e.g. solar pumps, road grading, Kisumu" autocomplete="off"><button class="btn primary" type="submit">Search tenders</button></form>
+</section>
+<div class="u-mt">{{ coverage(cov.statement) }}</div>
+<div class="grid g4 u-mt">
+  <div class="stat"><div class="v">{{ stats.tenders }}</div><div class="l">tender records loaded</div><div class="s">recorded, not a national total</div></div>
+  <div class="stat"><div class="v">{{ stats.contracts }}</div><div class="l">contract records</div></div>
+  <div class="stat"><div class="v">{{ stats.suppliers }}</div><div class="l">supplier profiles</div></div>
+  <div class="stat"><div class="v">{{ stats.entities }}</div><div class="l">procuring entities</div></div>
+</div>
+<div class="grid gc u-mt5">
+  <section class="card"><h2>Closing soon</h2>
+  {% if closing %}<ul class="res">{% for t in closing %}<li class="closing"><h3><a href="/tenders/{{ t.id }}">{{ t.title }}</a></h3><div class="meta"><span>{{ t.entity.name if t.entity else 'Entity not published' }}</span><span>Closes <b class="mono">{{ t.closing_date }}</b></span><span>{{ t.estimate_minor | kes(True) }}</span></div></li>{% endfor %}</ul>
+  {% else %}<div class="empty"><p>No open tenders in the loaded data.</p></div>{% endif %}
+  <p class="u-mt"><a href="/opportunities">Find opportunities for your business</a></p></section>
+  <section class="card"><h2>Explore</h2><ul>
+    <li><a href="/map">Project map</a> - documented projects, official findings and citizen observations kept apart</li>
+    <li><a href="/indicators">Indicator methodology</a> - {{ counts.values() | sum }} indicators currently shown, each with rule, limits and records</li>
+    <li><a href="/suppliers">Supplier profiles</a> - built only from published records</li>
+    <li><a href="/analytics">Analytics</a> - always with the coverage statement</li></ul>
+    <p class="small muted">TenderLens does not submit bids or represent suppliers. Indicators are not allegations.</p></section>
+</div>
+{% endblock %}

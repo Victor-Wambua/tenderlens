@@ -1,0 +1,12 @@
+{% extends "ws.html" %}
+{% block title %}Compare suppliers{% endblock %}
+{% block content %}
+<h1>Compare suppliers</h1>
+<form method="get" class="row"><div class="field u-mb0"><label for="a">Supplier A</label><select id="a" name="a"><option value="">Choose</option>{% for s in sups %}<option value="{{ s.id }}" {{ 'selected' if a == s.id }}>{{ s.name }}</option>{% endfor %}</select></div>
+<div class="field u-mb0"><label for="b">Supplier B</label><select id="b" name="b"><option value="">Choose</option>{% for s in sups %}<option value="{{ s.id }}" {{ 'selected' if b == s.id }}>{{ s.name }}</option>{% endfor %}</select></div><button class="btn primary" type="submit">Compare</button></form>
+{% if err %}<div class="msg bad u-mt" role="alert">{{ err }}</div>{% endif %}
+{% if cols %}<div class="tbl-wrap u-mt"><table><thead><tr><th>Measure</th>{% for c in cols %}<th>{{ c.s.name }}</th>{% endfor %}</tr></thead><tbody>
+{% for label, key in [('Recorded awards','n'),('Awards with a published value','n_val'),('Entities','entities'),('First award','first'),('Last award','last'),('Supplier-level indicators','n_ind')] %}<tr><td>{{ label }}</td>{% for c in cols %}<td class="mono">{{ c[key] | val('n/a') }}</td>{% endfor %}</tr>{% endfor %}
+<tr><td>Recorded award value</td>{% for c in cols %}<td class="mono">{{ c.value | kes }}</td>{% endfor %}</tr></tbody></table></div>
+<p class="small muted u-mt">"n/a" means not published. Differences in award counts are not evidence of misconduct.</p>{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Saved searches{% endblock %}
+{% block content %}
+<h1>Saved searches</h1>
+{% if rows %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Name</th><th class="n">Matches</th><th class="n">New since saved</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-l="Name"><a class="t" href="/tenders?{{ r.qs }}">{{ r.s.name }}</a></td><td class="n" data-l="Matches">{{ r.total }}</td><td class="n" data-l="New">{{ r.new }}</td>
+<td><form method="post" action="/w/saved/{{ r.s.id }}/delete" class="inline" data-confirm="Delete this saved search?">{{ csrf() }}<button class="btn sm danger" type="submit">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><h2>No saved searches</h2><p>Run a <a href="/tenders">tender search</a> and choose Save search.</p></div>{% endif %}
+{% endblock %}

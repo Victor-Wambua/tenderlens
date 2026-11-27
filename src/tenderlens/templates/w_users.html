@@ -1,0 +1,10 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Users and roles{% endblock %}
+{% block content %}
+<h1>Users and roles</h1>
+<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>User</th><th>Role</th><th>2-step</th><th>Active</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td data-l="User">{{ u.name }}<br><span class="small mono">{{ u.email }}</span></td><td data-l="Role"><form method="post" action="/w/users/{{ u.id }}/role" class="row">{{ csrf() }}<label class="sr-only" for="r{{ u.id }}">Role for {{ u.email }}</label><select id="r{{ u.id }}" name="role">{% for r in roles %}<option {{ 'selected' if u.role == r }}>{{ r }}</option>{% endfor %}</select><button class="btn sm" type="submit">Change</button></form></td>
+<td data-l="2-step">{{ 'on' if u.totp_enabled else 'off' }}</td><td data-l="Active">{{ 'yes' if u.is_active else 'no' }}</td>
+<td><form method="post" action="/w/users/{{ u.id }}/active" class="inline">{{ csrf() }}<input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}"><button class="btn sm" type="submit">{{ 'Deactivate' if u.is_active else 'Reactivate' }}</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

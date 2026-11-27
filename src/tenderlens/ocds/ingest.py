@@ -19,8 +19,10 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .. import models as m
+from ..corrections import apply_overrides
 from ..geo import normalise_county
 from ..models import now
+from ..search import rebuild_fts
 from .reader import canonical_hash, file_sha256, iter_releases
 from .schema import validate_release
 
@@ -123,6 +125,8 @@ def ingest_file(db: Session, path: Path, dataset: m.SourceDataset, source_url: s
         for ocid in touched:
             normalise_ocid(db, ocid, run, dataset, counts)
         flag_outliers(db, run)
+        db.flush()
+        rebuild_fts(db)
         run.status = "succeeded"
     except Exception as e:  # keep existing data untouched on failure
         db.rollback()
@@ -239,6 +243,7 @@ def normalise_ocid(db: Session, ocid: str, run: m.IngestRun, ds: m.SourceDataset
     tender.raw_release_id = raws[-1].id
     tender.data_class = ds.data_class
     db.flush()
+    apply_overrides(db, tender)
     counts["tenders_created" if new else "tenders_updated"] += 1
     if est is None:
         issue(db, run.id, ocid, "MISSING_TENDER_VALUE", "Tender value not published", "info")

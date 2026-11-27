@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "macros.html" import chip with context %}
+{% block title %}Opportunities{% endblock %}
+{% block content %}
+<h1>Opportunities for suppliers</h1>
+<p class="u-maxw">Open tenders that match your profile. TenderLens does not submit bids or represent businesses - follow each entity's official process.</p>
+<form class="row" method="get" aria-label="Profile">
+{% for key, label in [('sector','Sector'),('county','County'),('category','Category')] %}<div class="field u-mb0"><label for="{{ key }}">{{ label }}</label><select id="{{ key }}" name="{{ key }}"><option value="">Any</option>{% for v in facets[key] %}<option {{ 'selected' if f[key] == v }}>{{ v }}</option>{% endfor %}</select></div>{% endfor %}
+<div class="field u-mb0"><label for="q">Keywords</label><input id="q" name="q" value="{{ f.q }}" maxlength="200"></div>
+<div class="field u-mb0"><label for="closing_within">Closing within (days)</label><input id="closing_within" type="number" min="1" max="365" name="closing_within" value="{{ f.closing_within }}"></div>
+<button class="btn primary" type="submit">Find</button></form>
+<p class="u-mt2"><a href="{{ '/w/alerts' if user else '/signin?next=/w/alerts' }}">Create an alert for this profile</a></p>
+{% if res.rows %}<ul class="res u-mt">{% for t in res.rows %}<li class="closing"><h3><a href="/tenders/{{ t.id }}">{{ t.title }}</a></h3><div class="meta"><span><b>{{ t.entity.name if t.entity else 'Entity not published' }}</b></span><span>{{ t.county | val('County not published') }}</span><span>{{ t.sector | val('Sector not published') }}</span><span>Closes <b class="mono">{{ t.closing_date }}</b></span><span>{{ t.estimate_minor | kes }}</span></div></li>{% endfor %}</ul>
+{% else %}<div class="empty u-mt"><h2>No open tenders match</h2><p>Widen the closing window or clear a filter. Open tenders appear only when the loaded data includes them.</p></div>{% endif %}
+{% endblock %}

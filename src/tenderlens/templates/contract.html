@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, prov, chip, dclass, indicator_card with context %}
+{% block title %}{{ v.c.title }}{% endblock %}
+{% block content %}
+{% set c = v.c %}
+<p class="folio">Contract {{ c.contract_ref }} &middot; {{ t.ocid }}</p>
+<h1>{{ c.title }}</h1>
+<p>{{ dclass(t.data_class) }} {% if open_corr %}<span class="chip chip-ind">Correction under review ({{ open_corr }})</span>{% endif %}</p>
+<div class="grid gc" id="ct-grid">
+<div class="stack">
+<section class="card"><h2>Facts</h2><dl class="kv">
+  <dt>Tender</dt><dd><a href="/tenders/{{ t.id }}">{{ t.title }}</a></dd>
+  <dt>Entity</dt><dd>{% if t.entity %}<a href="/entities/{{ t.entity.id }}">{{ t.entity.name }}</a>{% else %}<span class="notpub">Not published</span>{% endif %}</dd>
+  <dt>Supplier</dt><dd>{% if c.award.supplier %}<a href="/suppliers/{{ c.award.supplier.id }}">{{ c.award.supplier.name }}</a> <span class="chip chip-plain">link: {{ c.award.link_method }} / {{ c.award.link_confidence }}</span>{% else %}<span class="notpub">Not published</span>{% endif %}</dd>
+  <dt>Original value</dt><dd class="mono">{{ c.value_minor | kes }}</dd>
+  <dt>Current value</dt><dd class="mono">{{ v.current | kes }} {% if v.pct is not none %}<span class="muted">({{ '%+.1f%%' % v.pct }})</span>{% endif %}</dd>
+  <dt>Signed</dt><dd class="mono">{{ c.signed_date | val }}</dd><dt>Planned end (latest)</dt><dd class="mono">{{ c.end_date | val }}</dd>
+  <dt>Completion record</dt><dd>{% if c.completion_documented %}{{ chip('Published ' ~ (c.completion_date or ''), 'ok') }}{% else %}<span class="notpub">Not published</span>{% endif %}</dd></dl>
+  {{ prov(t.dataset.name, t.ocid, raw.retrieved_at.isoformat() if raw else '', t.data_class, t.dataset.licence_status, raw.content_hash if raw else '') }}
+</section>
+<section class="card"><h2>History</h2>
+<ol class="tl">
+  {% if t.published_date %}<li><time>{{ t.published_date }}</time><br>Tender published</li>{% endif %}
+  {% if t.closing_date %}<li><time>{{ t.closing_date }}</time><br>Tender closing date</li>{% endif %}
+  {% if c.award.awarded_date %}<li><time>{{ c.award.awarded_date }}</time><br>Awarded to {{ c.award.supplier.name if c.award.supplier else 'supplier not published' }}</li>{% endif %}
+  {% if c.signed_date %}<li><time>{{ c.signed_date }}</time><br>Contract signed, {{ c.value_minor | kes }}</li>{% endif %}
+  {% for a in c.amendments %}<li class="amend"><time>{{ a.date | val }}</time><br><b>{{ 'Variation' if a.kind == 'variation' else 'Time extension' if a.kind == 'extension' else 'Amendment' }}</b>
+    {% if a.value_change_minor is not none %}{{ '%+d' % (a.value_change_minor // 100) }} KES{% endif %}{% if a.days_extension %}, {{ a.days_extension }} days{% endif %}
+    {% if a.rationale %}<br><span class="small muted">Publisher's reason: {{ a.rationale }}</span>{% else %}<br><span class="small notpub">No reason published</span>{% endif %}</li>{% endfor %}
+  {% if c.end_date %}<li><time>{{ c.end_date }}</time><br>Current planned end date</li>{% endif %}
+  {% if c.completion_documented %}<li><time>{{ c.completion_date | val }}</time><br>Completion record published</li>{% else %}<li class="gap"><br>Completion record: not published</li>{% endif %}
+</ol>{% if not c.amendments %}<p class="small muted">No amendments appear in the published release history. Unreported amendments cannot be seen here.</p>{% endif %}</section>
+</div>
+<section><h2>Indicators</h2>
+{% if run %}<p class="small muted">Methodology v{{ run.methodology_version }} &middot; computed against reference date {{ run.reference_date }} &middot; <a href="/indicators">how indicators work</a></p>{% endif %}
+{% if v.inds %}<div class="stack">{% for r in v.inds %}{{ indicator_card(r) }}{% endfor %}</div>
+{% else %}<div class="empty"><p>No indicators are triggered for this contract. That is not a clean bill of health: indicators only use fields that were published.</p></div>{% endif %}
+<section class="card u-mt no-print"><h2>Actions</h2>
+  {% if user and collections %}<form method="post" action="/w/collections/add" class="stack">{{ csrf() }}<input type="hidden" name="item_type" value="contract"><input type="hidden" name="item_id" value="{{ c.id }}">
+    <div class="field"><label for="col">Evidence collection</label><select id="col" name="collection_id">{% for x in collections %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="note">Note</label><input id="note" name="note" maxlength="1000"></div><button class="btn" type="submit">Add to collection</button></form>
+  {% elif user %}<p class="small"><a href="/w/collections">Create an evidence collection</a> first.</p>{% else %}<p class="small"><a href="/signin?next=/contracts/{{ c.id }}">Sign in</a> to save this record to an evidence collection.</p>{% endif %}
+  <p class="u-mt"><a href="/corrections?record_type=tender&record_id={{ t.id }}">Report an error</a></p></section>
+</section></div>
+{% endblock %}

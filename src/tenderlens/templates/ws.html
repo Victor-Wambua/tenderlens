@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block shell %}
+<div class="ws">
+  <aside class="side" aria-label="Workspace">
+    <h2>Research</h2>
+    {% set items = [('/w','Overview',True),('/w/search','Advanced search',user.role in ['analyst','moderator','admin']),('/w/compare','Compare suppliers',user.role in ['analyst','moderator','admin']),('/w/saved','Saved searches',True),('/w/collections','Evidence collections',True),('/w/reports','Reports',user.role in ['analyst','moderator','admin']),('/w/exports','Exports',user.role in ['analyst','moderator','admin']),('/w/alerts','Alerts',True)] %}
+    {% for href, label, ok in items %}{% if ok %}<a href="{{ href }}" {% if path == href or (href != '/w' and path.startswith(href + '/')) %}aria-current="page"{% endif %}>{{ label }}</a>{% endif %}{% endfor %}
+    <h2>Field</h2><a href="/w/field" {% if path.startswith('/w/field') %}aria-current="page"{% endif %}>Field submissions</a>
+    {% if user.role in ['moderator','admin'] %}<h2>Editorial</h2><a href="/w/corrections" {% if path.startswith('/w/corrections') %}aria-current="page"{% endif %}>Corrections queue</a>{% endif %}
+    {% if user.role == 'admin' %}<h2>Admin</h2>
+      <a href="/w/ingestion" {% if path.startswith('/w/ingestion') %}aria-current="page"{% endif %}>Ingestion</a>
+      <a href="/w/users" {% if path.startswith('/w/users') %}aria-current="page"{% endif %}>Users and roles</a>
+      <a href="/w/audit" {% if path.startswith('/w/audit') %}aria-current="page"{% endif %}>Audit log</a>{% endif %}
+    <h2>Account</h2><a href="/account">Profile and security</a>
+  </aside>
+  <main id="main" tabindex="-1" class="ws-main">{% block content %}{% endblock %}</main>
+</div>
+{% endblock %}

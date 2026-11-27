@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="errbox" role="alert"><p class="folio">Error {{ code }}</p><h1>{{ title }}</h1><p>{{ msg }}</p>
+<p><a class="btn" href="/">Back to home</a> {% if code == 403 and not user %}<a class="btn primary" href="/signin">Sign in</a>{% endif %}</p></div>
+{% endblock %}

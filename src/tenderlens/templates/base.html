@@ -1,0 +1,47 @@
+{% from "macros.html" import csrf, dclass with context %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}TenderLens{% endblock %} &middot; TenderLens</title>
+<meta name="description" content="Independent public procurement intelligence. Indicators are for further investigation, not allegations.">
+<link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/app.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% if show_synthetic %}<div class="syn-banner" role="note">Synthetic demonstration data <span>- every record here is fictional and authored for testing. It is not PPRA data.</span></div>{% endif %}
+<header class="masthead"><div class="masthead-in">
+  <a class="brand" href="/" aria-label="TenderLens home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fff" stroke="#0B5A52" stroke-width="3.5"/><path d="M10 12h12M10 16.5h12M10 21h7" stroke="#17231F" stroke-width="1.8"/><path d="M25 25l10 10" stroke="#0B5A52" stroke-width="4.5"/></svg><span>TenderLens<small>Public procurement</small></span></a>
+  <nav class="topnav" aria-label="Primary">
+    {% for href, label in [('/tenders','Tenders'),('/contracts','Contracts'),('/suppliers','Suppliers'),('/entities','Entities'),('/analytics','Analytics'),('/map','Project map'),('/indicators','Indicators'),('/opportunities','Opportunities')] %}
+    <a href="{{ href }}" {% if path == href or path.startswith(href + '/') %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+  </nav>
+  <div class="mast-tools">
+    <button class="btn sm theme-btn" id="theme-btn" type="button" aria-pressed="false" aria-label="Toggle dark theme">Theme</button>
+    {% if user %}<a class="btn sm" href="/w">Workspace</a>
+      <form class="inline" method="post" action="/signout">{{ csrf() }}<button class="btn sm hide-m" type="submit">Sign out</button></form>
+    {% else %}<a class="btn sm primary" href="/signin">Sign in</a>{% endif %}
+  </div>
+</div></header>
+{% if flash %}<div class="flash"><div class="msg {{ flash.kind }}" role="status">{{ flash.msg }}</div></div>{% endif %}
+{% block shell %}<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>{% endblock %}
+<footer class="footer"><div class="footer-in">
+  <div><strong>TenderLens</strong><br>Independent procurement intelligence. Indicators are for further investigation - not allegations. TenderLens never submits bids or represents suppliers.</div>
+  <div><strong>Data</strong><br><a href="/sources">Sources and coverage</a><br><a href="/indicators">Methodology</a><br><a href="/corrections">Report an error</a><br><a href="/api/docs">API</a></div>
+  <div><strong>Reuse</strong><br>PPRA-derived records: <b>licence status: undeclared - reuse rights to be confirmed with PPRA</b>. Research use only.<br><a href="/about">About and disclaimer</a></div>
+</div></footer>
+<nav class="bottomnav" aria-label="Quick">
+  <a href="/tenders" {% if path.startswith('/tenders') %}aria-current="page"{% endif %}>Tenders</a>
+  <a href="/map" {% if path.startswith('/map') %}aria-current="page"{% endif %}>Map</a>
+  <a href="/analytics" {% if path.startswith('/analytics') %}aria-current="page"{% endif %}>Analytics</a>
+  <a href="/opportunities" {% if path.startswith('/opportunities') %}aria-current="page"{% endif %}>Opportunities</a>
+  <a href="{{ '/w' if user else '/signin' }}" {% if path.startswith('/w') %}aria-current="page"{% endif %}>{{ 'Workspace' if user else 'Sign in' }}</a>
+</nav>
+{% block scripts %}{% endblock %}
+<script src="/static/js/app.js"></script>
+</body>
+</html>

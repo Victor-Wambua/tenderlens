@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Profile and security{% endblock %}
+{% block content %}
+<h1>Profile and security</h1>
+{% if forced %}<div class="msg bad" role="alert">Your role requires two-step verification. Complete the set-up below to use the workspace.</div>{% endif %}
+<div class="grid g2">
+<section class="card"><h2>Profile</h2><dl class="kv"><dt>Name</dt><dd>{{ acct.name }}</dd><dt>Email</dt><dd>{{ acct.email }}</dd><dt>Role</dt><dd>{{ acct.role }}</dd></dl>
+<form method="post" action="/signout" class="u-mt">{{ csrf() }}<button class="btn" type="submit">Sign out</button></form></section>
+<section class="card"><h2>Two-step verification (TOTP)</h2>
+{% if acct.totp_enabled %}<p><span class="chip chip-ok">On</span></p><p class="small">Use your authenticator app at sign-in.</p>
+{% else %}<p>Add this key to an authenticator app (manual entry), then enter the current code.</p>
+<p>Key: <code class="mono" id="totp-secret">{{ secret }}</code></p><p class="small muted break">URI: <span class="mono">{{ uri }}</span></p>
+<form method="post" action="/account/totp">{{ csrf() }}<div class="field"><label for="code">Current 6-digit code</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></div><button class="btn primary" type="submit">Turn on</button></form>{% endif %}</section>
+</div>
+{% if acct.role in ['analyst','moderator','admin'] %}
+<section class="card u-mt5"><h2>API keys</h2><p class="small">Use the <code>X-API-Key</code> header on export endpoints. Keys are shown once and stored hashed.</p>
+{% if new_key %}<div class="msg ok" role="status">New key (copy now): <code class="mono" id="new-key">{{ new_key }}</code></div>{% endif %}
+<form method="post" action="/account/apikeys" class="row">{{ csrf() }}<label class="sr-only" for="lbl">Label</label><input id="lbl" name="label" placeholder="Label" maxlength="80"><button class="btn" type="submit">Create key</button></form>
+{% if keys %}<div class="tbl-wrap u-mt"><table><thead><tr><th>Prefix</th><th>Label</th><th>Status</th><th></th></tr></thead><tbody>{% for k in keys %}<tr><td class="mono">{{ k.prefix }}...</td><td>{{ k.label }}</td><td>{{ 'revoked' if k.revoked else 'active' }}</td><td>{% if not k.revoked %}<form method="post" action="/account/apikeys/{{ k.id }}/revoke" class="inline">{{ csrf() }}<button class="btn sm danger" type="submit">Revoke</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>
+{% endif %}
+{% endblock %}

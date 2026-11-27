@@ -1,0 +1,9 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Evidence collections{% endblock %}
+{% block content %}
+<h1>Evidence collections</h1>
+<form method="post" action="/w/collections" class="row">{{ csrf() }}<label class="sr-only" for="n">Name</label><input id="n" name="name" placeholder="New collection name" required maxlength="160"><button class="btn primary" type="submit">Create</button></form>
+{% if cols %}<ul class="res u-mt">{% for c in cols %}<li><h3><a href="/w/collections/{{ c.id }}">{{ c.name }}</a></h3><div class="meta"><span>{{ c.items | length }} item(s)</span><span>Created {{ c.created_at.strftime('%Y-%m-%d') }}</span></div></li>{% endfor %}</ul>
+{% else %}<div class="empty u-mt"><h2>No collections yet</h2><p>A collection holds the records, notes and indicators behind a story or study.</p></div>{% endif %}
+{% endblock %}

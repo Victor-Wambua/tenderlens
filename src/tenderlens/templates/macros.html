@@ -1,0 +1,95 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
+
+{% macro chip(text, kind='plain') %}<span class="chip chip-{{ kind }}">{{ text }}</span>{% endmacro %}
+
+{% macro dclass(dc) %}
+  {% if dc == 'synthetic test data' %}<span class="chip chip-syn">Synthetic demonstration data</span>
+  {% elif dc == 'user-submitted' %}<span class="chip chip-cit">User-submitted</span>
+  {% else %}<span class="chip chip-official">{{ dc or 'unclassified' }}</span>{% endif %}
+{% endmacro %}
+
+{% macro coverage(statement) %}
+<div class="cov" role="note"><strong>Coverage limitation.</strong> {{ statement }} <a href="/sources">How coverage is measured</a></div>
+{% endmacro %}
+
+{% macro conf(level) %}
+{% set n = {'Low':1,'Medium':2,'High':3}[level] %}
+<span class="conf" aria-label="Confidence {{ level }}">{% for i in range(3) %}<i class="{{ 'on' if i < n else '' }}"></i>{% endfor %} {{ level }}</span>
+{% endmacro %}
+
+{% macro indicator_card(r, show_subject=False) %}
+{% set d = DEFS[r.indicator] %}
+<article class="ind" id="{{ r.indicator }}-{{ r.subject_type }}-{{ r.subject_id }}">
+  <h3><span class="folio">{{ r.indicator }}</span> {{ d.name }} <span class="chip chip-ind">Indicator</span></h3>
+  <p>{{ r.explanation }}</p>
+  <p class="small">Confidence: {{ conf(r.confidence) }} &middot; computed {{ r.computed_on }}</p>
+  <details><summary class="small"><strong>Why you see this</strong></summary>
+    <p class="small"><b>Rule:</b> {{ d.rule }}</p>
+    <p class="small"><b>Threshold:</b> {{ d.threshold }}</p>
+    <p class="small"><b>What this does not mean:</b> {{ d.caveat }}</p>
+    {% if r.inputs %}<p class="small"><b>Calculation inputs (stored):</b> <code class="mono">{{ r.inputs | tojson }}</code></p>{% endif %}
+    {% if r.supporting %}<p class="small"><b>Supporting records:</b>
+      {% for s in r.supporting %}<a href="/tenders/{{ s.id }}">{{ s.ref }}</a>{{ ', ' if not loop.last }}{% endfor %}</p>{% endif %}
+    <p class="small"><a href="/indicators/{{ r.indicator }}">Full methodology</a></p>
+  </details>
+  <p><span class="ind-note">{{ DISCLAIMER }}</span></p>
+</article>
+{% endmacro %}
+
+{% macro prov(dataset, ref, retrieved, dc, licence, h) %}
+<div class="prov">
+  <span>Dataset: <b>{{ dataset }}</b></span><span>Ref: <code>{{ ref }}</code></span>
+  {% if retrieved %}<span>Retrieved: <code>{{ retrieved }}</code></span>{% endif %}
+  {% if h %}<span>Hash: <code>{{ h[:12] }}</code></span>{% endif %}
+  {{ dclass(dc) }}
+  <span class="chip chip-ind" title="{{ licence }}">Licence status: {{ licence if 'undeclared' in licence else licence }}</span>
+</div>
+{% endmacro %}
+
+{% macro pager(page, pages, qs, base) %}
+{% if pages > 1 %}
+<nav class="pager" aria-label="Pagination">
+  {% set q = qs | default({}) %}
+  {% if page > 1 %}<a class="btn sm" href="{{ base }}?{{ (q | urlencode_dict(page - 1)) }}" rel="prev">Previous</a>{% else %}<span></span>{% endif %}
+  <span class="small">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="btn sm" href="{{ base }}?{{ (q | urlencode_dict(page + 1)) }}" rel="next">Next</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+
+{% macro bars(items, title, fmt='kes', label='name', value='value_minor') %}
+{% set vmax = items | map(attribute=value) | max if items else 1 %}
+<svg class="chart" viewBox="0 0 640 {{ 28 * (items | length) + 8 }}" role="img" aria-label="{{ title }}">
+  <title>{{ title }}</title>
+  {% for it in items %}
+  {% set w = (360 * it[value] / vmax) if vmax else 0 %}
+  <g class="bar-row"><text x="0" y="{{ 28 * loop.index0 + 18 }}">{{ it[label][:30] }}</text>
+  <rect class="bar" x="200" y="{{ 28 * loop.index0 + 5 }}" width="{{ w if w > 1 else 1 }}" height="18"></rect>
+  <text class="m" x="{{ 206 + w }}" y="{{ 28 * loop.index0 + 18 }}">{{ it[value] | kes(True) }}{% if it.awards is defined %} &middot; {{ it.awards }}{% endif %}</text></g>
+  {% endfor %}
+</svg>
+<details class="tbl-toggle"><summary>View as table</summary>
+<div class="tbl-wrap"><table><thead><tr><th>Name</th><th class="n">Recorded value</th>{% if items and items[0].awards is defined %}<th class="n">Awards</th>{% endif %}</tr></thead><tbody>
+{% for it in items %}<tr><td>{{ it[label] }}</td><td class="n">{{ it[value] | kes }}</td>{% if it.awards is defined %}<td class="n">{{ it.awards }}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div></details>
+{% endmacro %}
+
+{% macro cartogram(rows, metric, vmax, link=True) %}
+{# rows: dict county -> {value, label, low} #}
+<svg class="chart" viewBox="0 0 590 540" role="group" aria-label="County tile map (schematic cartogram, not to scale)">
+  <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width="2"/></pattern></defs>
+  {% for c, pos in COUNTY_TILES.items() %}
+  {% set r = rows.get(c) %}
+  {% set h = heat_class(r.value, vmax) if r else 0 %}
+  <a href="/tenders?county={{ c | urlencode }}" aria-label="{{ c }}: {{ r.label if r else 'no records loaded' }}{{ ', low coverage' if r and r.low }}">
+  <g class="tile" transform="translate({{ pos[0] * 58 }},{{ pos[1] * 58 }})">
+    <title>{{ c }}: {{ r.label if r else 'no records loaded' }}{{ ' (coverage below 60%)' if r and r.low }}</title>
+    <rect class="t h{{ h }}" width="54" height="54" rx="3"></rect>
+    {% if r and r.low %}<rect width="54" height="54" rx="3" fill="url(#hatch)" opacity=".35" class="hatch"></rect>{% endif %}
+    <text class="lbl hi{{ h }}" x="27" y="25">{{ ABBR[c] }}</text>
+    <text class="cnt hi{{ h }}" x="27" y="40">{{ r.value if r else '-' }}</text>
+  </g></a>
+  {% endfor %}
+</svg>
+<div class="legend"><span><i class="h0b"></i>none</span><span><span class="hatch-demo"></span> hatched = coverage below 60% of expected fields</span></div>
+{% endmacro %}

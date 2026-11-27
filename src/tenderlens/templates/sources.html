@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "macros.html" import coverage, dclass with context %}
+{% block title %}Sources and coverage{% endblock %}
+{% block content %}
+<h1>Sources and coverage</h1>
+{{ coverage(cov.statement) }}
+<div class="cov u-mt2" role="note"><strong>Licence status: undeclared.</strong> The only documented bulk route for Kenyan tender data (PPRA OCDS via the Open Contracting Data Registry) declares no licence. Reuse rights are to be confirmed with PPRA; until then use is limited to non-commercial research and paid-tier export features are switched off.</div>
+<h2 class="u-mt5">Sources</h2>
+<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Source</th><th>Data class</th><th>Access reality</th><th>Licence status</th><th>Product status</th></tr></thead><tbody>
+{% for d in datasets %}<tr><td data-l="Source"><b>{{ d.name }}</b>{% if d.url %}<br><span class="small mono">{{ d.url }}</span>{% endif %}</td><td data-l="Class">{{ dclass(d.data_class) }}</td><td data-l="Access">{{ d.access_status }}</td><td data-l="Licence">{{ d.licence_status }}</td><td data-l="Status">{{ d.product_status }}</td></tr>{% endfor %}</tbody></table></div>
+<h2 class="u-mt5">Data-quality report</h2>
+<p class="muted u-maxw">Quality issues captured at ingestion. Records are never silently dropped; flagged records are kept and counted.</p>
+{% if issues %}<div class="tbl-wrap"><table><thead><tr><th>Issue</th><th>Severity</th><th class="n">Records</th></tr></thead><tbody>{% for code, sev, n in issues %}<tr><td class="mono">{{ code }}</td><td>{{ sev }}</td><td class="n">{{ n }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><p>No quality issues recorded.</p></div>{% endif %}
+<h2 class="u-mt5">How coverage is measured</h2>
+<p class="u-maxw">Field completeness = populated required fields divided by applicable fields across tender records (method, publication date, closing date, estimate, and an award for tenders marked complete). It measures how complete published records are. It is not the share of all Kenyan procurement that appears here.</p>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "ws.html" %}
+{% from "macros.html" import coverage with context %}
+{% block title %}Workspace{% endblock %}
+{% block content %}
+<h1>Welcome, {{ user.name }}</h1>
+<div class="grid g4"><div class="stat"><div class="v">{{ n_saved }}</div><div class="l">saved searches</div></div><div class="stat"><div class="v">{{ n_cols }}</div><div class="l">evidence collections</div></div><div class="stat"><div class="v">{{ n_alerts }}</div><div class="l">alerts</div></div>
+{% if q_corr is not none %}<div class="stat"><div class="v">{{ q_corr }}</div><div class="l">open corrections</div><div class="s"><a href="/w/corrections">Review</a></div></div><div class="stat"><div class="v">{{ q_obs }}</div><div class="l">observations to moderate</div><div class="s"><a href="/w/field">Review</a></div></div>{% endif %}</div>
+<div class="u-mt">{{ coverage(cov.statement) }}</div>
+<div class="grid gc u-mt5">
+<section class="card"><h2>Saved searches</h2>{% for s in saved %}<p><a href="/w/saved">{{ s.name }}</a></p>{% else %}<p class="notpub">None yet. Save a search from the tender results.</p>{% endfor %}</section>
+<section class="card"><h2>Indicators in current data</h2>{% for k, n in counts.items() %}<p><a href="/indicators/{{ k }}">{{ k }} {{ DEFS[k].name }}</a>: {{ n }}</p>{% else %}<p class="notpub">No indicator run yet.</p>{% endfor %}</section>
+{% if last_run %}<section class="card"><h2>Data health</h2><p>Last import: run #{{ last_run.id }} <b>{{ last_run.status }}</b> at {{ last_run.finished_at }}</p><a href="/w/ingestion">Ingestion</a></section>{% endif %}
+</div>
+{% endblock %}

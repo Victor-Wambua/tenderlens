@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, chip, dclass with context %}
+{% block title %}{{ p.name }}{% endblock %}
+{% block content %}
+<p class="folio">Project</p><h1>{{ p.name }}</h1>
+<p>{{ p.county }} &middot; {{ dclass(p.data_class) }} &middot; <a href="/map">Back to map</a></p>
+<div class="grid gc">
+<div>
+<section class="evid official"><h2>Official record {{ chip('Official record','official') }}</h2>
+  <dl class="kv"><dt>Reported status</dt><dd>{{ p.official_status }}</dd><dt>Contract</dt><dd>{% if p.contract %}<a href="/contracts/{{ p.contract.id }}">{{ p.contract.title }}</a>{% else %}<span class="notpub">Not linked</span>{% endif %}</dd><dt>Source</dt><dd>{{ p.source_ref | val }}</dd><dt>Coordinates</dt><dd class="mono">{{ p.lat }}, {{ p.lon }}</dd></dl></section>
+<section class="evid official"><h2>Official inspection findings</h2>
+  {% for i in insp %}<p><b class="mono">{{ i.inspected_on }}</b> - {{ i.finding }}<br><span class="small muted">Document: {{ i.document_ref }}</span></p>{% else %}<p class="notpub">No official inspection finding is recorded.</p>{% endfor %}
+  {% if user and user.role in ['moderator','admin'] %}<details class="no-print"><summary class="small"><b>Record an official inspection</b></summary>
+  <form method="post" action="/w/projects/{{ p.id }}/inspection" class="stack u-mt2">{{ csrf() }}<div class="field"><label for="io">Inspection date</label><input id="io" type="date" name="inspected_on" required></div><div class="field"><label for="if">Finding</label><textarea id="if" name="finding" required minlength="10" maxlength="2000"></textarea></div><div class="field"><label for="idr">Document reference (required)</label><input id="idr" name="document_ref" required maxlength="300"></div><button class="btn" type="submit">Save finding</button></form></details>{% endif %}</section>
+<section class="evid citizen"><h2>Citizen observations {{ chip('Citizen observation - not an official finding','cit') }}</h2>
+  {% for o in obs %}<article><p><b class="mono">{{ o.observed_at.strftime('%Y-%m-%d %H:%M') }}</b> &middot; reported status: <b>{{ o.reported_status }}</b></p><p>{{ o.text }}</p>
+  {% if o.photo_path %}<img class="photo" src="/media/observations/{{ o.photo_path }}" width="320" alt="Photo submitted with the observation (metadata removed)">{% endif %}
+  {% if o.document_ref %}<p class="small muted">Document reference supplied: {{ o.document_ref }}</p>{% endif %}<p class="small muted">Approved by a moderator before publication. Not verified by TenderLens.</p></article><hr class="rule">
+  {% else %}<p class="notpub">No approved citizen observations.</p>{% endfor %}
+  <p class="u-mt2"><a class="btn" href="/w/field?project={{ p.id }}">Contribute an observation</a> <span class="small muted">Field contributor role required.</span></p></section>
+</div></div>
+{% endblock %}

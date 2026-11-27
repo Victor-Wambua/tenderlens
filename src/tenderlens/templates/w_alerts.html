@@ -1,0 +1,11 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Alerts{% endblock %}
+{% block content %}
+<h1>Opportunity alerts</h1>
+<p class="u-maxw">Alerts match open tenders to your profile. Email delivery is not configured in this build; matches are shown on the <a href="/opportunities">Opportunities</a> page.</p>
+<form method="post" action="/w/alerts" class="card u-maxw" novalidate>{{ csrf() }}
+{% for key, label in [('sector','Sector'),('county','County'),('category','Category')] %}<div class="field"><label for="{{ key }}">{{ label }}</label><select id="{{ key }}" name="{{ key }}"><option value="">Any</option>{% for v in facets[key] %}<option>{{ v }}</option>{% endfor %}</select></div>{% endfor %}
+<div class="field"><label for="kw">Keywords</label><input id="kw" name="keywords" maxlength="200"></div><button class="btn primary" type="submit">Save alert</button></form>
+{% if rows %}<div class="tbl-wrap u-mt"><table class="stack-m"><thead><tr><th>Sector</th><th>County</th><th>Category</th><th>Keywords</th></tr></thead><tbody>{% for a in rows %}<tr><td data-l="Sector">{{ a.sector or 'Any' }}</td><td data-l="County">{{ a.county or 'Any' }}</td><td data-l="Category">{{ a.category or 'Any' }}</td><td data-l="Keywords">{{ a.keywords or '-' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

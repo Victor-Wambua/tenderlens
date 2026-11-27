@@ -250,7 +250,7 @@ def compute(s: Snapshot, ref: date, cfg: dict[str, Any]) -> list[Result]:
                     conf = "Medium"
                 res.append(Result("I2", "supplier", sid, conf,
                                   f"{len(mine)} awards from one entity within {c2['window_days']} days, {share * 100:.0f}% of that entity's published award value in the window.",
-                                  [{"type": "award", "id": a.id, "ref": tenders[a.tender_id].ocid} for a in sorted(mine, key=lambda x: x.id)],
+                                  [{"type": "tender", "id": a.tender_id, "ref": tenders[a.tender_id].ocid, "award_id": a.id} for a in sorted(mine, key=lambda x: x.id)],
                                   {"entity_id": eid, "n_awards": len(mine), "share": round(share, 6), "supplier_value_minor": sum(a.value_minor or 0 for a in mine),
                                    "entity_value_minor": total, "window_start": start.isoformat(), "window_end": ref.isoformat()}))
 

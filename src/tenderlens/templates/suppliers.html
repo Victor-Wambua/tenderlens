@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Suppliers{% endblock %}
+{% block content %}
+<h1>Suppliers</h1>
+<p class="muted u-maxw">Profiles are built only from published records. A large number of awards is not evidence of misconduct.</p>
+<form class="searchbar" method="get" role="search"><label class="sr-only" for="sq">Search suppliers</label><input id="sq" name="q" value="{{ q }}" type="search" placeholder="Supplier name"><button class="btn primary" type="submit">Search</button></form>
+{% if rows %}<div class="tbl-wrap u-mt"><table class="stack-m"><thead><tr><th>Supplier</th><th>Identifier</th><th class="n">Awards</th><th class="n">Recorded award value</th></tr></thead><tbody>
+{% for s, n, v in rows %}<tr><td data-l="Supplier"><a class="t" href="/suppliers/{{ s.id }}">{{ s.name }}</a></td><td data-l="Identifier" class="mono">{{ (s.identifier_scheme ~ '/' ~ s.identifier_id) if s.identifier_id else 'Not published' }}</td><td class="n" data-l="Awards">{{ n }}</td><td class="n" data-l="Value">{{ v | kes }}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty u-mt"><h2>No suppliers found</h2></div>{% endif %}
+{% endblock %}
