@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 430" font-family="Arial,sans-serif" font-size="12" role="img" aria-label="TenderLens sitemap">
+<rect width="1240" height="430" fill="#fff"/>
+<text x="20" y="24" font-weight="700" font-size="15">TenderLens sitemap (public and workspace)</text>
+<rect x="560" y="40" width="116" height="34" fill="#DFF0EC" stroke="#17231F" stroke-width="1.5"/><text x="618" y="61" text-anchor="middle">TenderLens</text>
+<rect x="20" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="78" y="131" text-anchor="middle">Home</text>
+<path d="M618 74V92H78V110" fill="none" stroke="#555"/>
+<rect x="155" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="213" y="131" text-anchor="middle">Tenders</text>
+<path d="M618 74V92H213V110" fill="none" stroke="#555"/>
+<rect x="290" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="348" y="131" text-anchor="middle">Contracts</text>
+<path d="M618 74V92H348V110" fill="none" stroke="#555"/>
+<rect x="425" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="483" y="131" text-anchor="middle">Suppliers</text>
+<path d="M618 74V92H483V110" fill="none" stroke="#555"/>
+<rect x="560" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="618" y="131" text-anchor="middle">Entities</text>
+<path d="M618 74V92H618V110" fill="none" stroke="#555"/>
+<rect x="695" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="753" y="131" text-anchor="middle">Analytics</text>
+<path d="M618 74V92H753V110" fill="none" stroke="#555"/>
+<rect x="830" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="888" y="131" text-anchor="middle">Project map</text>
+<path d="M618 74V92H888V110" fill="none" stroke="#555"/>
+<rect x="965" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="1023" y="131" text-anchor="middle">Indicators</text>
+<path d="M618 74V92H1023V110" fill="none" stroke="#555"/>
+<rect x="1100" y="110" width="116" height="34" fill="#fff" stroke="#17231F" stroke-width="1.5"/><text x="1158" y="131" text-anchor="middle">Opportunities</text>
+<path d="M618 74V92H1158V110" fill="none" stroke="#555"/>
+<rect x="155" y="170" width="116" height="34" fill="#FBF9F3" stroke="#17231F" stroke-width="1.5"/><text x="213" y="191" text-anchor="middle">Tender detail</text>
+<path d="M213 144V170" stroke="#555"/>
+<rect x="290" y="170" width="116" height="34" fill="#FBF9F3" stroke="#17231F" stroke-width="1.5"/><text x="348" y="191" text-anchor="middle">Contract detail</text>
+<path d="M348 144V170" stroke="#555"/>
+<rect x="425" y="170" width="116" height="34" fill="#FBF9F3" stroke="#17231F" stroke-width="1.5"/><text x="483" y="191" text-anchor="middle">Supplier profile</text>
+<path d="M483 144V170" stroke="#555"/>
+<rect x="560" y="170" width="116" height="34" fill="#FBF9F3" stroke="#17231F" stroke-width="1.5"/><text x="618" y="191" text-anchor="middle">Entity profile</text>
+<path d="M618 144V170" stroke="#555"/>
+<rect x="965" y="170" width="116" height="34" fill="#FBF9F3" stroke="#17231F" stroke-width="1.5"/><text x="1023" y="191" text-anchor="middle">Indicator method</text>
+<path d="M1023 144V170" stroke="#555"/>
+<rect x="830" y="170" width="116" height="34" fill="#FBF9F3" stroke="#17231F" stroke-width="1.5"/><text x="888" y="191" text-anchor="middle">Project panel</text>
+<path d="M888 144V170" stroke="#555"/>
+<rect x="560" y="240" width="116" height="34" fill="#DFF0EC" stroke="#17231F" stroke-width="1.5"/><text x="618" y="261" text-anchor="middle">Workspace /w</text>
+<path d="M618 74V92" stroke="none"/>
+<rect x="10" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="51" y="351" text-anchor="middle" font-size="10">Overview</text><path d="M618 274V300H51V330" fill="none" stroke="#555"/>
+<rect x="98" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="139" y="351" text-anchor="middle" font-size="10">Adv. search</text><path d="M618 274V300H139V330" fill="none" stroke="#555"/>
+<rect x="186" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="227" y="351" text-anchor="middle" font-size="10">Compare</text><path d="M618 274V300H227V330" fill="none" stroke="#555"/>
+<rect x="274" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="315" y="351" text-anchor="middle" font-size="10">Saved</text><path d="M618 274V300H315V330" fill="none" stroke="#555"/>
+<rect x="362" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="403" y="351" text-anchor="middle" font-size="10">Collections</text><path d="M618 274V300H403V330" fill="none" stroke="#555"/>
+<rect x="450" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="491" y="351" text-anchor="middle" font-size="10">Reports</text><path d="M618 274V300H491V330" fill="none" stroke="#555"/>
+<rect x="538" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="579" y="351" text-anchor="middle" font-size="10">Exports</text><path d="M618 274V300H579V330" fill="none" stroke="#555"/>
+<rect x="626" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="667" y="351" text-anchor="middle" font-size="10">Alerts</text><path d="M618 274V300H667V330" fill="none" stroke="#555"/>
+<rect x="714" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="755" y="351" text-anchor="middle" font-size="10">Ingestion</text><path d="M618 274V300H755V330" fill="none" stroke="#555"/>
+<rect x="802" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="843" y="351" text-anchor="middle" font-size="10">Corrections</text><path d="M618 274V300H843V330" fill="none" stroke="#555"/>
+<rect x="890" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="931" y="351" text-anchor="middle" font-size="10">Field subm.</text><path d="M618 274V300H931V330" fill="none" stroke="#555"/>
+<rect x="978" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="1019" y="351" text-anchor="middle" font-size="10">Users (admin)</text><path d="M618 274V300H1019V330" fill="none" stroke="#555"/>
+<rect x="1066" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="1107" y="351" text-anchor="middle" font-size="10">Audit (admin)</text><path d="M618 274V300H1107V330" fill="none" stroke="#555"/>
+<rect x="1154" y="330" width="82" height="34" fill="#fff" stroke="#17231F"/><text x="1195" y="351" text-anchor="middle" font-size="10">Profile</text><path d="M618 274V300H1195V330" fill="none" stroke="#555"/>
+<text x="20" y="400" fill="#4A5752">Auth: Sign in -> Two-step -> Workspace. Footer: Sources, Disclaimer, Report an error, Plans.</text></svg>
