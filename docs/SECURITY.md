@@ -24,6 +24,7 @@ Not done: external penetration test, fuzzing, load/DoS testing, TLS/proxy config
 | Submit field observation | contributor, moderator, admin |
 | Corrections queue, observation moderation, report approval, official inspections | moderator, admin |
 | Ingestion, recompute, users and roles, audit log | admin |
+| See risk indicator results (pages, API, collections) | analyst, moderator, admin (or everyone if `TL_PUBLIC_INDICATORS=true`) |
 Full-dataset (commercial) export: nobody while `TL_COMMERCIAL_EXPORTS=false`.
 
 ## Controls

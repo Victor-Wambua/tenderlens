@@ -2,7 +2,7 @@
 
 Scored against (A) the product spec's acceptance list and MVP success list, (B) the functional areas A-I, and (C) the universal studio list. Scores: **Met**, **Partial**, **Not met**. Evidence refers to files and tests in this repository. The application has **not** been run against real data, deployed or load-tested. **This is not a claim of production readiness.**
 
-Test run (this build): 474 passed (461 unit/integration/security + 13 Playwright e2e); line coverage 97% overall, 97% on critical modules (`docs/COVERAGE.md`); ruff clean; mypy (src) clean; bandit 0 issues; pip-audit no known vulnerabilities.
+Test run (this build): 477 passed (464 unit/integration/security + 13 Playwright e2e); line coverage 97% overall, 97% on critical modules (`docs/COVERAGE.md`); ruff clean; mypy (src) clean; bandit 0 issues; pip-audit no known vulnerabilities.
 
 ## A. Product acceptance list ("Acceptable when")
 | # | Criterion | Score | Evidence / gap |
@@ -14,7 +14,7 @@ Test run (this build): 474 passed (461 unit/integration/security + 13 Playwright
 | 5 | Link tender/award/supplier with evidence | **Met** | `link_method/confidence/evidence/locked`; shown in UI/API; manual correction path (`test_manual_relink...`). |
 | 6 | Contract history | **Met** | Contract page timeline (`test_journey...`, e2e). |
 | 7 | Track amendments where available | **Met** | Derived from published release history; absence is stated, never invented (D6). |
-| 8 | Explainable risk indicators | **Met** | I1-I8 with rule, threshold, confidence, inputs, supporting records, date, disclaimer; golden tests. |
+| 8 | Explainable risk indicators | **Met** (shown to verified roles only by default, D11) | I1-I8 with rule, threshold, confidence, inputs, supporting records, date, disclaimer; golden tests. |
 | 9 | Downloadable reports | **Met** | CSV/JSON exports; source-linked HTML report, printable/PDF via browser after approval. No server PDF. |
 | 10 | Disclose missing data | **Met** | "Not published" everywhere, value-filter exclusion count, coverage banner, quality report, I1/I7. |
 | 11 | Preserve provenance | **Met** | as #2, plus data class and licence chip on records and exports. |

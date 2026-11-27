@@ -3,9 +3,10 @@
 {% block content %}
 <h1>Risk indicators: methodology</h1>
 <p class="u-maxw">Indicators highlight published patterns that may deserve a closer look. Each has a documented rule, threshold, confidence level, supporting records and a date. They are <b>for further investigation - not allegations</b>, and no numeric risk score is produced or ranked.</p>
+<div class="cov u-mt2" role="note"><strong>Visibility.</strong> {{ 'Indicators are public in this deployment.' if settings.public_indicators else 'Indicators exist for verified users: results are shown only to signed-in analysts, editors and administrators until legal review allows public display.' }}</div>
 {% if run %}<p class="small muted">Methodology version <b>{{ run.methodology_version }}</b> &middot; last computed against reference date {{ run.reference_date }} &middot; config hash <code>{{ run.config_hash[:12] }}</code> &middot; result hash <code>{{ run.result_hash[:12] }}</code></p>{% endif %}
 <div class="grid g2 u-mt">
 {% for k, d in DEFS.items() %}<section class="ind"><h2><span class="folio">{{ k }}</span> {{ d.name }}</h2><p>{{ d.rule }}</p><p class="small"><b>Threshold:</b> {{ d.threshold }}<br><b>Confidence:</b> {{ d.confidence }}</p>
-<p class="small"><b>Currently shown:</b> {{ counts.get(k, 0) }} &middot; <a href="/indicators/{{ k }}">Details and instances</a></p></section>{% endfor %}
+<p class="small">{% if show_ind %}<b>Currently shown:</b> {{ counts.get(k, 0) }} &middot; {% endif %}<a href="/indicators/{{ k }}">Details{{ ' and instances' if show_ind }}</a></p></section>{% endfor %}
 </div>
 {% endblock %}

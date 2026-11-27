@@ -21,7 +21,7 @@
 16. Rate limits are per process and in memory.
 
 ## Legal and ethical (not legal advice)
-17. Showing indicators next to named suppliers carries defamation risk. Mitigations are in the UI (wording, rule, limits, confidence, date, corrections), but counsel review and an editorial policy are required before public launch. The design review's open question (publish indicators publicly from day one, or only to verified accounts first) is unresolved; the build publishes them publicly.
+17. Showing indicators next to named suppliers carries defamation risk. Mitigations are in the UI (wording, rule, limits, confidence, date, corrections), but counsel review and an editorial policy are required before public launch. Decision D11: indicators are visible only to verified roles by default (`TL_PUBLIC_INDICATORS=false`); they can be opened after legal review. "Verified" currently means a role granted by an admin; there is no journalist verification process. Restricting display does not remove the risk once an analyst exports or publishes a finding; the editorial report gate and wording still apply.
 18. Data Protection Act 2019: no compliance claim; needs a legal opinion.
 
 ## Engineering

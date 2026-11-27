@@ -5,7 +5,7 @@
 <h1>{{ c.name }}</h1>
 {% if items %}<ul class="res">{% for it, r in items %}<li><div class="row between"><span class="folio">{{ it.item_type }} {{ it.item_id }}</span>
 <form method="post" action="/w/collections/{{ c.id }}/items/{{ it.id }}/remove" class="inline">{{ csrf() }}<button class="btn sm" type="submit">Remove</button></form></div>
-{% if r %}<h3><a href="{{ r.url }}">{{ r.label }}</a></h3><div class="meta">{% for k, v in r.facts.items() %}<span>{{ k }}: <b>{{ v }}</b></span>{% endfor %}</div>{% for i in r.indicators %}<p class="small"><span class="chip chip-ind">Indicator {{ i.id }}</span> {{ i.explanation }}</p>{% endfor %}{% else %}<p class="notpub">Record no longer available.</p>{% endif %}
+{% if r %}<h3><a href="{{ r.url }}">{{ r.label }}</a></h3><div class="meta">{% for k, v in r.facts.items() %}<span>{{ k }}: <b>{{ v }}</b></span>{% endfor %}</div>{% for i in (r.indicators if show_ind else []) %}<p class="small"><span class="chip chip-ind">Indicator {{ i.id }}</span> {{ i.explanation }}</p>{% endfor %}{% else %}<p class="notpub">Record no longer available.</p>{% endif %}
 {% if it.note %}<p class="small"><b>Note:</b> {{ it.note }}</p>{% endif %}</li>{% endfor %}</ul>
 {% else %}<div class="empty"><p>No items yet. Use "Add to collection" on tender, contract and supplier pages.</p></div>{% endif %}
 <div class="row u-mt5">{% if user.role in ['analyst','moderator','admin'] %}<form method="post" action="/w/reports" class="row">{{ csrf() }}<input type="hidden" name="collection_id" value="{{ c.id }}"><label class="sr-only" for="rt">Report title</label><input id="rt" name="title" placeholder="Report title" value="{{ c.name }}"><button class="btn primary" type="submit">Create report</button></form>{% endif %}

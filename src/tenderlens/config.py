@@ -27,6 +27,8 @@ class Settings:
     login_rate_limit: int = field(default_factory=lambda: int(os.environ.get("TL_LOGIN_RATE_LIMIT", "10")))
     secure_cookies: bool = field(default_factory=lambda: _flag("TL_SECURE_COOKIES", False))
     reference_date: str | None = field(default_factory=lambda: os.environ.get("TL_REFERENCE_DATE") or None)
+    # Risk indicators are visible only to verified roles unless this is switched on after legal review.
+    public_indicators: bool = field(default_factory=lambda: _flag("TL_PUBLIC_INDICATORS", False))
     synthetic_banner: bool = field(default_factory=lambda: _flag("TL_SYNTHETIC_BANNER", True))
     # Live registry fetching is only ever done by the CLI command; user agent is descriptive.
     user_agent: str = "TenderLens-research-ingest/0.1 (+contact: set TL_CONTACT)"

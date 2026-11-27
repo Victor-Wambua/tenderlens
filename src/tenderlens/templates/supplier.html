@@ -7,24 +7,26 @@
 <p>{{ dclass(s.data_class) }} {% if open_corr %}<span class="chip chip-ind">Correction under review ({{ open_corr }})</span>{% endif %}</p>
 <div class="cov" role="note"><strong>Read with care.</strong> This profile lists only what published records show. The number or value of awards is not evidence of misconduct, and no ownership or association is inferred.</div>
 <nav class="tabs u-mt" aria-label="Supplier sections">
-  {% for k, l in [('overview','Overview'),('contracts','Contracts'),('entities','Entities'),('indicators','Indicators'),('sources','Sources')] %}
+  {% for k, l in [('overview','Overview'),('contracts','Contracts'),('entities','Entities')] + ([('indicators','Indicators')] if show_ind else []) + [('sources','Sources')] %}
   <a href="?tab={{ k }}" {% if tab == k %}aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}
 </nav>
 {% if tab == 'overview' %}
 <div class="grid g2"><section class="card"><h2>Overview</h2><dl class="kv"><dt>Identifier</dt><dd class="mono">{{ (s.identifier_scheme ~ '/' ~ s.identifier_id) if s.identifier_id else 'Not published' }}</dd>
   <dt>County</dt><dd>{{ s.county | val }}</dd><dt>Recorded awards</dt><dd>{{ awards | length }}</dd><dt>Recorded award value</dt><dd class="mono">{{ total | kes }}</dd>
-  <dt>Entities</dt><dd>{{ by_entity | length }}</dd><dt>Indicators</dt><dd>{{ sup_inds | length }} on this supplier; see tab</dd></dl></section>
+  <dt>Entities</dt><dd>{{ by_entity | length }}</dd>{% if show_ind %}<dt>Indicators</dt><dd>{{ sup_inds | length }} on this supplier; see tab</dd>{% endif %}</dl></section>
 <section class="card no-print"><h2>Actions</h2>
   {% if user and collections %}<form method="post" action="/w/collections/add" class="row">{{ csrf() }}<input type="hidden" name="item_type" value="supplier"><input type="hidden" name="item_id" value="{{ s.id }}"><label class="sr-only" for="col">Collection</label><select id="col" name="collection_id">{% for c in collections %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select><button class="btn" type="submit">Add to collection</button></form>
   {% elif user %}<a href="/w/collections">Create a collection first</a>{% else %}<a href="/signin?next=/suppliers/{{ s.id }}">Sign in</a> to collect evidence.{% endif %}
   <p class="u-mt"><a href="/corrections?record_type=supplier&record_id={{ s.id }}">Report an error</a></p></section></div>
 {% elif tab == 'contracts' %}
-{% if contracts %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Contract</th><th class="n">Original</th><th class="n">Current</th><th class="n">Indicators</th></tr></thead><tbody>
-{% for v in contracts %}<tr><td data-l="Contract"><a class="t" href="/contracts/{{ v.c.id }}">{{ v.c.title }}</a></td><td class="n" data-l="Original">{{ v.c.value_minor | kes }}</td><td class="n" data-l="Current">{{ v.current | kes }}</td><td class="n" data-l="Indicators">{{ v.n_ind }}</td></tr>{% endfor %}</tbody></table></div>
+{% if contracts %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Contract</th><th class="n">Original</th><th class="n">Current</th>{% if show_ind %}<th class="n">Indicators</th>{% endif %}</tr></thead><tbody>
+{% for v in contracts %}<tr><td data-l="Contract"><a class="t" href="/contracts/{{ v.c.id }}">{{ v.c.title }}</a></td><td class="n" data-l="Original">{{ v.c.value_minor | kes }}</td><td class="n" data-l="Current">{{ v.current | kes }}</td>{% if show_ind %}<td class="n" data-l="Indicators">{{ v.n_ind }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
 {% else %}<div class="empty"><p>No contract records for this supplier. Awards without a published contract are listed under Entities.</p></div>{% endif %}
 {% elif tab == 'entities' %}
 {% if by_entity %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Entity</th><th class="n">Awards</th><th class="n">Recorded value</th></tr></thead><tbody>
 {% for d in by_entity %}<tr><td data-l="Entity"><a class="t" href="/entities/{{ d.e.id }}">{{ d.e.name }}</a></td><td class="n" data-l="Awards">{{ d.n }}</td><td class="n" data-l="Value">{{ d.value | kes }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty"><p>No entity records.</p></div>{% endif %}
+{% elif tab == 'indicators' and not show_ind %}
+<div class="cov" role="note"><strong>Indicators exist for verified users.</strong> Sign in with a verified account (analyst, editor, administrator) to see indicators for this supplier.</div>
 {% elif tab == 'indicators' %}
 {% if run %}<p class="small muted">Methodology v{{ run.methodology_version }} &middot; computed {{ run.reference_date }}</p>{% endif %}
 {% if sup_inds %}<div class="stack">{% for r in sup_inds %}{{ indicator_card(r) }}{% endfor %}</div>{% else %}<div class="empty"><p>No supplier-level indicators are triggered. Contract-level indicators appear on each contract page.</p></div>{% endif %}

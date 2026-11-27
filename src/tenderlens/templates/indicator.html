@@ -5,9 +5,11 @@
 <p><span class="ind-note">{{ DISCLAIMER }}</span></p>
 <section class="card"><dl class="kv"><dt>Rule</dt><dd>{{ d.rule }}</dd><dt>Inputs</dt><dd>{{ d.inputs }}</dd><dt>Threshold</dt><dd>{{ d.threshold }}</dd><dt>Configured values</dt><dd><code class="mono">{{ cfg | tojson }}</code></dd>
 <dt>Confidence</dt><dd>{{ d.confidence }}</dd><dt>Limits</dt><dd>{{ d.caveat }}</dd></dl></section>
+{% if not show_ind %}<div class="cov u-mt5" role="note"><strong>Instances are shown to verified users.</strong> The methodology above is public; where it currently applies is visible to signed-in analysts, editors and administrators.</div>{% else %}
 <h2 class="u-mt5">Current instances ({{ rows | length }})</h2>
 {% if run %}<p class="small muted">Computed against reference date {{ run.reference_date }}, methodology v{{ run.methodology_version }}.</p>{% endif %}
 {% if rows %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Subject</th><th>Confidence</th><th>Explanation</th></tr></thead><tbody>
 {% for r in rows %}<tr><td data-l="Subject">{% if r.subject_type == 'contract' %}<a href="/contracts/{{ r.subject_id }}">Contract {{ r.subject_id }}</a>{% elif r.subject_type == 'supplier' %}<a href="/suppliers/{{ r.subject_id }}?tab=indicators">{{ names.supplier.get(r.subject_id, r.subject_id) }}</a>{% else %}<a href="/entities/{{ r.subject_id }}">{{ names.entity.get(r.subject_id, r.subject_id) }}</a>{% endif %}</td><td data-l="Confidence">{{ r.confidence }}</td><td data-l="Explanation">{{ r.explanation }}</td></tr>{% endfor %}</tbody></table></div>
 {% else %}<div class="empty"><p>No instances in the current data. This does not mean nothing is wrong: indicators only use what was published.</p></div>{% endif %}
+{% endif %}
 {% endblock %}

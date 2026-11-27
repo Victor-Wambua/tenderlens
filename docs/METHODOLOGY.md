@@ -3,6 +3,7 @@
 Version **1.0.0** (`src/tenderlens/indicators/thresholds.json`). Reference date: `TL_REFERENCE_DATE` or today. Every run stores the configuration, a hash of the configuration, a fingerprint of the input data, a hash of the results, and each result's calculation inputs. `tenderlens indicators --verify` (and `verify_run`) recomputes the current run from the stored configuration and compares hashes.
 
 ## Rules for every indicator
+- **Visibility:** results are shown only to verified roles (analyst, moderator, admin) unless `TL_PUBLIC_INDICATORS=true`. The methodology (rules, thresholds, limits) is always public.
 - Indicators are **for further investigation - not allegations.** No numeric risk score, no ranking, no "most risky" list.
 - Each result shows: rule id and name, explanation with the numbers, confidence (Low/Medium/High), computed date, supporting record links, stored inputs, limits ("what this does not mean"), and a link to this methodology.
 - Indicators use only published fields. A field that is absent is never assumed; where a rule needs a field that is absent the indicator is **not computed** (stated per indicator).

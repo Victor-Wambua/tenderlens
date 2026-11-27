@@ -54,7 +54,8 @@ PUBLIC = [("home", "/"), ("tenders", "/tenders"), ("tender", "/tenders/7"), ("co
           ("entity", "/entities/4"), ("analytics", "/analytics"), ("map", "/map"), ("project", "/projects/1"), ("indicators", "/indicators"),
           ("indicator-i3", "/indicators/I3"), ("sources", "/sources"), ("opportunities", "/opportunities"), ("corrections", "/corrections"), ("signin", "/signin")]
 WS = [("ws-overview", "/w"), ("ws-search", "/w/search?q=road"), ("ws-collections", "/w/collections"), ("ws-corrections", "/w/corrections"), ("ws-field", "/w/field"),
-      ("ws-ingestion", "/w/ingestion"), ("ws-users", "/w/users"), ("ws-audit", "/w/audit")]
+      ("ws-ingestion", "/w/ingestion"), ("ws-users", "/w/users"), ("ws-audit", "/w/audit"),
+      ("verified-contract", "/contracts/7"), ("verified-supplier-indicators", "/suppliers/2?tab=indicators"), ("verified-indicator-i3", "/indicators/I3")]
 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=str(EXE))

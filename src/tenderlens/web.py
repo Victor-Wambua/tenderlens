@@ -89,12 +89,19 @@ def synthetic_loaded(db: Session) -> bool:
         m.SourceDataset.data_class == "synthetic test data", m.SourceDataset.id.in_(select(m.Tender.dataset_id).distinct()))))
 
 
+VERIFIED_ROLES = {"analyst", "moderator", "admin"}
+
+
+def indicators_visible(user: m.User | None) -> bool:
+    return settings.public_indicators or bool(user and user.role in VERIFIED_ROLES)
+
+
 def render(request: Request, db: Session, name: str, status: int = 200, **ctx: Any) -> HTMLResponse:
     user = session_user(request, db)
     flash = request.session.pop("flash", None)
     base = {"request": request, "user": user, "csrf_value": csrf_token(request), "flash": flash, "settings": settings,
             "ref": reference_date(), "show_synthetic": settings.synthetic_banner and synthetic_loaded(db),
-            "path": request.url.path, "licence_flag": LICENCE_UNDECLARED}
+            "path": request.url.path, "show_ind": indicators_visible(user), "licence_flag": LICENCE_UNDECLARED}
     base.update(ctx)
     return templates.TemplateResponse(request, name, base, status_code=status)
 

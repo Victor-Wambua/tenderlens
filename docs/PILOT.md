@@ -6,7 +6,7 @@ Status: **plan only.** No pilot has been run, no user has been contacted, no fig
 **Goal:** learn whether journalists and civil-society analysts can find, understand, cite and safely publish procurement findings faster and more accurately than with their current tools.
 **Cohort (hypothesis, to validate):** 6-10 people: 3 journalists, 3 CSO/research analysts, 2 supplier SMEs, 1-2 editors/moderators from a partner organisation. Staging environment, invitation only.
 **Duration:** 6 weeks. Week 0 onboarding, weeks 1-5 use, week 6 interviews and decision.
-**Scope:** search, contract history, supplier/entity profiles, indicators, analytics with coverage, exports and reports, corrections, (optional) field observations for a named project set.
+**Scope:** indicator results are visible to pilot analysts/editors only (verified roles); public visitors see records and coverage. Search, contract history, supplier/entity profiles, indicators, analytics with coverage, exports and reports, corrections, (optional) field observations for a named project set.
 **Out of scope:** bidding, representing suppliers, publishing indicator-based stories without editorial/legal review.
 **Ground rules:** indicators are leads not findings; participants must cite the source record and the coverage statement; every correction request is answered within 3 working days.
 
@@ -40,7 +40,7 @@ In-app "Report an error" for record problems; weekly 5-question form; end-of-pil
 |---|---|---|---|---|---|
 | 1 | PPRA refuses or ignores reuse request | medium | critical | pilot on participant-held data / synthetic; pursue other licensed sources; keep commercial flag off | founder |
 | 2 | Real data shape differs from the fixture | high | high | ingest one real file in staging first; extend normaliser; keep raw JSON | engineering |
-| 3 | Defamation claim over an indicator | low-medium | critical | wording, methodology, corrections, editorial gate, legal review, option to restrict indicators to verified accounts | founder + counsel |
+| 3 | Defamation claim over an indicator | low-medium | critical | indicators visible only to verified accounts by default (`TL_PUBLIC_INDICATORS=false`), wording, methodology, corrections, editorial gate, legal review, option to restrict indicators to verified accounts | founder + counsel |
 | 4 | Data Protection Act exposure (names in records) | medium | high | minimise personal data, legal opinion, data-subject request path | counsel |
 | 5 | Poor data coverage makes analytics misleading | high | high | mandatory coverage banner; never national totals | product |
 | 6 | Low adoption / journalists prefer existing tools | medium | high | co-design tasks, measure time-to-answer, pilot with real stories | product |

@@ -8,7 +8,7 @@
 <div class="u-mt">{{ coverage(cov.statement) }}</div>
 <div class="grid gc u-mt5">
 <section class="card"><h2>Saved searches</h2>{% for s in saved %}<p><a href="/w/saved">{{ s.name }}</a></p>{% else %}<p class="notpub">None yet. Save a search from the tender results.</p>{% endfor %}</section>
-<section class="card"><h2>Indicators in current data</h2>{% for k, n in counts.items() %}<p><a href="/indicators/{{ k }}">{{ k }} {{ DEFS[k].name }}</a>: {{ n }}</p>{% else %}<p class="notpub">No indicator run yet.</p>{% endfor %}</section>
+<section class="card"><h2>Indicators in current data</h2>{% if not show_ind %}<p class="notpub">Indicators are shown to verified accounts (analyst, editor, administrator).</p>{% endif %}{% for k, n in (counts.items() if show_ind else []) %}<p><a href="/indicators/{{ k }}">{{ k }} {{ DEFS[k].name }}</a>: {{ n }}</p>{% endfor %}</section>
 {% if last_run %}<section class="card"><h2>Data health</h2><p>Last import: run #{{ last_run.id }} <b>{{ last_run.status }}</b> at {{ last_run.finished_at }}</p><a href="/w/ingestion">Ingestion</a></section>{% endif %}
 </div>
 {% endblock %}

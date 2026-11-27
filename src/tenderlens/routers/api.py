@@ -16,7 +16,7 @@ from ..indicators.definitions import DEFS, DISCLAIMER
 from ..indicators.engine import load_config
 from ..security import api_key_user, audit, limiter, session_user
 from ..sources import LICENCE_UNDECLARED
-from ..web import today
+from ..web import indicators_visible, today
 
 router = APIRouter()
 META = {"disclaimer": DISCLAIMER, "licence_note": f"PPRA-derived records: licence status {LICENCE_UNDECLARED}.",
@@ -53,16 +53,20 @@ def api_tender(tid: int, db: Session = Depends(get_db)) -> dict[str, Any]:
 
 
 @router.get("/api/v1/contracts/{cid}")
-def api_contract(cid: int, db: Session = Depends(get_db)) -> dict[str, Any]:
+def api_contract(cid: int, request: Request, db: Session = Depends(get_db)) -> dict[str, Any]:
     c = db.get(m.Contract, cid)
     if not c:
         raise HTTPException(404, "Not found")
-    inds = exports.indicator_results(db, "contract", cid)
+    viewer = api_key_user(request, db) or session_user(request, db)
+    visible = indicators_visible(viewer)
+    inds = exports.indicator_results(db, "contract", cid) if visible else []
     return {"meta": META, "contract": {
         "id": c.id, "tender_id": c.tender_id, "original_value_minor": c.value_minor, "currency": c.currency, "signed_date": c.signed_date,
         "end_date": c.end_date, "completion_documented": c.completion_documented,
         "amendments": [{"ref": a.amend_ref, "date": a.date, "kind": a.kind, "value_change_minor": a.value_change_minor,
                         "days_extension": a.days_extension, "rationale": a.rationale} for a in c.amendments],
+        "indicators_visible": visible,
+        "indicators_note": None if visible else "Risk indicators are available to verified accounts only.",
         "indicators": [{"id": r.indicator, "confidence": r.confidence, "explanation": r.explanation, "computed_on": r.computed_on,
                         "supporting": r.supporting, "inputs": r.inputs, "statement": DISCLAIMER} for r in inds]}}
 

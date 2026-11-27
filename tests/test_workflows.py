@@ -245,7 +245,7 @@ def test_public_pages_carry_required_labels(client):
     home = client.get("/").text
     assert "Synthetic demonstration data" in home and "licence status: undeclared" in home and "Coverage limitation" in home
     c = client.get("/contracts/7").text
-    assert "Not published" in c and "Indicator for further investigation - not an allegation." in c and "Methodology v1.0.0" in c
+    assert "Not published" in c and "Indicators exist for verified users" in c and "Methodology v1.0.0" not in c
     s = client.get("/sources").text
     assert "Licence status: undeclared" in s and "EMPTY_AWARDS" in s and "not the share of all Kenyan" in s
     assert "never submits bids" in " ".join(client.get("/").text.split())
@@ -264,17 +264,68 @@ def test_every_indicator_has_methodology_page_with_all_fields(client):
         assert d["name"] in html and "not an allegation" in html
 
 
-def test_entity_page_shows_completeness_and_i7(client):
-    html = client.get("/entities/4").text            # Bandari ward: sparse records
+def test_entity_page_shows_completeness_and_i7(as_role):
+    html = as_role("analyst").get("/entities/4").text            # Bandari ward: sparse records
     assert "Publication completeness" in html and "60.0%" in html and "Incomplete entity reporting" in html
 
 
 def test_api_documents_and_openapi(client):
     spec = client.get("/api/openapi.json").json()
     assert "/api/v1/tenders" in spec["paths"] and "/api/v1/analytics" in spec["paths"] and client.get("/api/docs").status_code == 200
+    anon = client.get("/api/v1/contracts/7").json()["contract"]
+    assert anon["indicators"] == [] and anon["indicators_visible"] is False
+    from tests.conftest import login
+    login(client, "analyst")
     j = client.get("/api/v1/contracts/7").json()
     assert j["meta"]["disclaimer"] and {i["id"] for i in j["contract"]["indicators"]} == {"I3", "I6", "I8"}
     assert all(i["statement"].endswith("not an allegation.") and i["supporting"] for i in j["contract"]["indicators"])
     assert client.get("/api/v1/tenders/9999").status_code == 404 and client.get("/api/v1/tenders/9999").json()["detail"] == "Not found"
     assert client.get("/api/v1/analytics?fy=2025/26").json()["analytics"]["coverage"]["statement"]
     assert client.get("/api/v1/sources").json()["sources"][0]["licence_status"].startswith("undeclared")
+
+
+INDICATOR_PAGES = ["/contracts/7", "/suppliers/2?tab=indicators", "/entities/4", "/indicators/I3", "/indicators", "/contracts", "/suppliers/2", "/w"]
+MARKERS = ["Large contract variation", "Why you see this", "Incomplete entity reporting", "Current instances", "Currently shown", "Repeated time extensions"]
+
+
+def test_indicators_hidden_from_anonymous_and_unverified_users(as_role):
+    for role in (None, "user", "contributor"):
+        c = as_role(role)
+        for p in INDICATOR_PAGES:
+            r = c.get(p)
+            if r.status_code != 200:
+                continue
+            for mk in MARKERS:
+                if p.startswith("/indicators") and mk in {"Large contract variation", "Repeated time extensions", "Incomplete entity reporting"}:
+                    continue   # indicator names are public methodology
+                assert mk not in r.text, (role, p, mk)
+        assert "Indicators exist for verified users" in c.get("/contracts/7").text
+        assert "Indicators exist for verified users" in c.get("/suppliers/2?tab=indicators").text
+        assert "Indicators exist for verified users" in c.get("/entities/4").text
+        assert "Instances are shown to verified users" in c.get("/indicators/I3").text
+        j = c.get("/api/v1/contracts/7").json()["contract"]
+        assert j["indicators"] == [] and "verified accounts" in j["indicators_note"]
+        # underlying records and coverage stay public
+        page = c.get("/contracts/7").text
+        assert "Publisher&#39;s reason" in page or "Publisher's reason" in page
+        assert "Coverage limitation" in c.get("/analytics").text
+    # methodology stays public
+    assert "Rule" in as_role(None).get("/indicators/I3").text
+
+
+def test_indicators_visible_to_verified_roles(as_role):
+    for role in ("analyst", "moderator", "admin"):
+        c = as_role(role)
+        assert "Large contract variation" in c.get("/contracts/7").text
+        assert "Current instances" in c.get("/indicators/I3").text
+        assert c.get("/api/v1/contracts/7").json()["contract"]["indicators_visible"] is True
+
+
+def test_public_indicators_flag_opens_them(client):
+    from tenderlens.config import settings
+    settings.public_indicators = True
+    try:
+        assert "Large contract variation" in client.get("/contracts/7").text
+        assert {i["id"] for i in client.get("/api/v1/contracts/7").json()["contract"]["indicators"]} == {"I3", "I6", "I8"}
+    finally:
+        settings.public_indicators = False

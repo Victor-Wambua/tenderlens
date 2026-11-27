@@ -36,5 +36,8 @@ Accepted tender-field corrections are re-applied after each re-normalisation fro
 ## D9. Reports are frozen snapshots behind an editorial gate
 A report is built from an evidence collection with coverage, source/licence status and the indicator disclaimer locked on. It is a snapshot; "final" printing is offered only after a moderator approves with a reason.
 
+## D11. Indicators are visible only to verified accounts by default (coordinator decision)
+Risk indicators I1-I8 (results, counts, instances, API output) are shown only to signed-in verified roles (analyst, moderator, admin). Everyone else sees the published records, history and coverage statement plus a note "Indicators exist for verified users"; the methodology pages stay public. `TL_PUBLIC_INDICATORS` (default `false`) can open them publicly after legal review. Registered `user` and `contributor` accounts are not verified. A formal verification process for journalists (beyond an admin granting the analyst role) is not built.
+
 ## D10. Things deliberately not built
 Email delivery (alerts are stored, matches listed in the UI); QR code for TOTP (secret and URI are shown); payments/billing; server-side PDF (browser print to PDF from the printable HTML); Swahili; a verified field-contributor onboarding process (role is granted by an admin).

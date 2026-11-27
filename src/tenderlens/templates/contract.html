@@ -32,9 +32,11 @@
 </ol>{% if not c.amendments %}<p class="small muted">No amendments appear in the published release history. Unreported amendments cannot be seen here.</p>{% endif %}</section>
 </div>
 <section><h2>Indicators</h2>
+{% if not show_ind %}<div class="cov" role="note"><strong>Indicators exist for verified users.</strong> Risk indicators for further investigation are shown to signed-in, verified accounts (analysts, editors, administrators). The published facts, history and coverage on this page are open to everyone. <a href="/indicators">How indicators work</a></div>{% else %}
 {% if run %}<p class="small muted">Methodology v{{ run.methodology_version }} &middot; computed against reference date {{ run.reference_date }} &middot; <a href="/indicators">how indicators work</a></p>{% endif %}
 {% if v.inds %}<div class="stack">{% for r in v.inds %}{{ indicator_card(r) }}{% endfor %}</div>
 {% else %}<div class="empty"><p>No indicators are triggered for this contract. That is not a clean bill of health: indicators only use fields that were published.</p></div>{% endif %}
+{% endif %}
 <section class="card u-mt no-print"><h2>Actions</h2>
   {% if user and collections %}<form method="post" action="/w/collections/add" class="stack">{{ csrf() }}<input type="hidden" name="item_type" value="contract"><input type="hidden" name="item_id" value="{{ c.id }}">
     <div class="field"><label for="col">Evidence collection</label><select id="col" name="collection_id">{% for x in collections %}<option value="{{ x.id }}">{{ x.name }}</option>{% endfor %}</select></div>

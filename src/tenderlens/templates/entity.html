@@ -13,7 +13,7 @@
 {% for sid, name, n_, v in by_sup %}<tr><td><a href="/suppliers/{{ sid }}">{{ name }}</a></td><td class="n">{{ n_ }}</td><td class="n">{{ v | kes }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="notpub">No awards recorded.</p>{% endif %}</section>
 </div>
 <h2 class="u-mt5">Indicators</h2>
-{% set all = inds + pair %}{% if all %}<div class="stack">{% for r in all %}{{ indicator_card(r) }}{% endfor %}</div>{% else %}<div class="empty"><p>No entity indicators are triggered.</p></div>{% endif %}
+{% set all = inds + pair %}{% if not show_ind %}<div class="cov" role="note"><strong>Indicators exist for verified users.</strong> Entity indicators are shown to verified accounts only.</div>{% elif all %}<div class="stack">{% for r in all %}{{ indicator_card(r) }}{% endfor %}</div>{% else %}<div class="empty"><p>No entity indicators are triggered.</p></div>{% endif %}
 <h2 class="u-mt5">Tender records</h2>
 <div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Tender</th><th>Status</th><th class="n">Estimate</th></tr></thead><tbody>
 {% for t in tenders %}<tr><td data-l="Tender"><a class="t" href="/tenders/{{ t.id }}">{{ t.title }}</a></td><td data-l="Status">{{ t.status }}</td><td class="n" data-l="Estimate">{{ t.estimate_minor | kes }}</td></tr>{% endfor %}</tbody></table></div>
