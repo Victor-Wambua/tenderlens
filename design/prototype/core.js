@@ -111,7 +111,7 @@
 
   function shell(r, path, wsMode) {
     const pubLinks = PUB_NAV.map(([h, l]) => `<a href="${h}"${cur(h, path)}>${l}</a>`).join('');
-    const tools = `<button class="btn sm hide-m" data-act="theme-toggle" aria-label="Toggle light or dark theme">Theme</button>` + (S.user ? `<a class="btn sm" href="#/w">Workspace</a><button class="btn sm" data-act="signout">Sign out</button>` : `<a class="btn sm" href="#/signin">Sign in</a><a class="btn sm primary hide-m" href="#/signup">Create account</a>`);
+    const tools = `<button class="btn sm hide-m" data-act="theme-toggle" aria-label="Toggle light or dark theme">Theme</button>` + (S.user ? `<a class="btn sm hide-m" href="#/w">Workspace</a><button class="btn sm" data-act="signout">Sign out</button>` : `<a class="btn sm" href="#/signin">Sign in</a><a class="btn sm primary hide-m" href="#/signup">Create account</a>`);
     const head = `<a class="skip" href="#view">Skip to content</a><div class="syn-banner" role="note">Synthetic demonstration data <span>— every entity, supplier, tender, contract and observation is fictional. Simulated — design prototype.</span></div>
     <header class="masthead"><div class="masthead-in"><button class="btn icon burger" data-act="more" aria-label="Open menu" aria-haspopup="dialog">${ic('more')}</button><a class="brand" href="#/">${APP.logo(32)}<span>TenderLens<small>Procurement intelligence</small></span></a><nav class="topnav" aria-label="Main">${pubLinks}</nav><div class="mast-tools">${tools}</div></div></header>`;
     let body;
@@ -143,9 +143,9 @@
     document.title = (res.title ? res.title + ' — ' : '') + 'TenderLens (synthetic demo)';
     if (res.after) res.after();
     const v = $('#view'); window.scrollTo(0, 0);
-    const h1 = v && v.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
+    const h1 = v && v.querySelector('h1'); if (h1 && APP.rendered) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }
   }
-  APP.render = render;
+  APP.render = render; APP.rendered = false;
   window.addEventListener('hashchange', render);
 
   /* ---------- global events ---------- */
@@ -164,7 +164,7 @@
   APP.act('tab', el => { const wrap = el.closest('[data-tabs]'); $$('[role=tab]', wrap).forEach(b => b.setAttribute('aria-selected', b === el)); $$('.tabpanel', wrap).forEach(p => p.hidden = p.id !== el.dataset.p); });
   APP.act('more', () => {
     const ws = location.hash.indexOf('#/w') === 0;
-    const links = (ws ? WS_NAV.flatMap(g => g[1]) : PUB_NAV.concat([['#/sources', 'Sources and coverage'], ['#/pricing', 'Plans'], ['#/corrections', 'Report an error'], ['#/about', 'Disclaimer'], ['#/signup', 'Create account']]));
+    const links = (ws ? WS_NAV.flatMap(g => g[1]) : PUB_NAV.concat([['#/sources', 'Sources and coverage'], ['#/pricing', 'Plans'], ['#/corrections', 'Report an error'], ['#/about', 'Disclaimer']].concat(S.user ? [['#/w', 'Workspace']] : [['#/signup', 'Create account']])));
     const dlg = $('#dlg'); dlg.innerHTML = `<div class="dlg-h"><h2 id="dlg-t">Menu</h2></div><div class="dlg-b"><nav aria-label="All pages" class="stack">${links.map(([h, l]) => `<div><a href="${h}" data-act="close-dlg" style="display:block;padding:10px 0;font-weight:600">${l}</a></div>`).join('')}</nav></div><div class="dlg-f"><button class="btn" data-act="theme-toggle">Switch light / dark</button><button class="btn" data-act="close-dlg">Close</button></div>`; dlg.setAttribute('aria-labelledby', 'dlg-t'); dlg.showModal();
   });
   APP.act('close-dlg', () => { const d = $('#dlg'); if (d.open) d.close(); });
@@ -177,6 +177,6 @@
     $('#p-state').addEventListener('change', e => { S.view = e.target.value; render(); });
     $('#p-role').addEventListener('change', e => { const v = e.target.value; S.user = v === 'out' ? null : { name: v === 'admin' ? 'Faith Chebet (demo)' : 'Amina Wafula (demo)', email: v + '@example.test', role: v }; render(); });
     $('#p-reset').addEventListener('click', () => { try { localStorage.clear(); } catch (e) { } location.hash = '#/'; location.reload(); });
-    render();
+    render(); APP.rendered = true;
   });
 })();

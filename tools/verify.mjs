@@ -113,7 +113,7 @@ check('Failed import shown with data-untouched message', (await txt(p, 'tbody tr
 await p.screenshot({ path: SHOTS + 'v-ingestion.png' });
 await p.keyboard.press('Escape');
 // admin
-await p.click('#p-toggle'); await p.selectOption('#p-role', 'admin');
+if (await p.locator('#p-panel').isHidden()) await p.click('#p-toggle'); await p.selectOption('#p-role', 'admin');
 await go(p, '/w/corrections'); await p.click('[data-act=decide] >> nth=0'); await p.click('#dlg button[type=submit]');
 check('Decision dialog validates', (await p.locator('#dlg .field.err').count()) === 2);
 await p.selectOption('#f-d', { index: 1 }); await p.fill('#f-why', 'Evidence matches the source record.'); await p.click('#dlg button[type=submit]'); await p.waitForTimeout(100);
@@ -125,7 +125,7 @@ await p.screenshot({ path: SHOTS + 'v-users.png' });
 await go(p, '/w/contributions'); await p.click('[data-act=mod][data-d=Published]'); await p.waitForTimeout(100);
 await go(p, '/map?p=P03'); check('Approved observation becomes public, labelled citizen observation', (await txt(p, '#map-panel')).includes('Photo of culvert headwall') && (await txt(p, '#map-panel')).includes('Citizen observation'));
 // keyboard: dialog escape + skip link
-await go(p, '/w/settings'); await p.click('[data-act=newtoken]'); await p.keyboard.press('Escape'); check('Escape closes dialog', !(await p.locator('#dlg').evaluate(e => e.open)));
+await go(p, '/w/settings'); await p.click('#st-ak'); await p.click('[data-act=newtoken]'); await p.keyboard.press('Escape'); check('Escape closes dialog', !(await p.locator('#dlg').evaluate(e => e.open)));
 await p.goto(BASE); await p.keyboard.press('Tab'); check('First Tab stop is skip link', (await p.evaluate(() => document.activeElement.className)) === 'skip');
 await p.close();
 
