@@ -1,0 +1,11 @@
+{
+  "methodology_version": "1.0.0",
+  "I1": {"required_fields": ["contract_value", "number_of_tenderers", "award_date"]},
+  "I2": {"min_awards": 3, "min_value_share": 0.4, "window_days": 365, "high_confidence_min_awards": 5, "low_confidence_below_completeness": 0.75},
+  "I3": {"max_cumulative_increase": 0.15},
+  "I4": {"min_comparables": 8, "high_ratio": 2.0, "low_ratio": 0.4, "low_confidence_dispersion": 10.0},
+  "I5": {"max_bidders": 2},
+  "I6": {"min_extensions": 2},
+  "I7": {"min_completeness": 0.75, "min_tenders": 5},
+  "I8": {"grace_days": 30}
+}
