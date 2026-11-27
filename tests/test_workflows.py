@@ -187,6 +187,11 @@ def test_alerts_validation(as_role, db):
     assert post(c, "/w/alerts", {}).status_code == 303 and db.query(m.OpportunityAlert).count() == 0
     post(c, "/w/alerts", {"sector": "Water", "keywords": "pipes"})
     assert db.query(m.OpportunityAlert).count() == 1 and "Email delivery is not configured" in c.get("/w/alerts").text
+    aid = db.query(m.OpportunityAlert).one().id
+    other = as_role("analyst")
+    assert post(other, f"/w/alerts/{aid}/delete").status_code == 404 and db.query(m.OpportunityAlert).count() == 1
+    assert post(c, f"/w/alerts/{aid}/delete").status_code == 303 and db.query(m.OpportunityAlert).count() == 0
+    assert "No alerts yet" in c.get("/w/alerts").text
 
 
 def test_map_page_has_no_third_party_requests_by_default(client):

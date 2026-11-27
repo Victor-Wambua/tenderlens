@@ -260,7 +260,18 @@ def alert_create(request: Request, db: Session = Depends(get_db), user: User = D
         return back(request, "/w/alerts")
     db.add(m.OpportunityAlert(user_id=user.id, sector=sector[:80], county=county[:80], category=category[:80], keywords=keywords.strip()[:200]))
     db.commit()
-    flash(request, "Alert saved. Email delivery is not configured in this build; matches are listed on this page.")
+    flash(request, "Alert saved. Email delivery is not configured in this build; matches are listed on the Opportunities page.")
+    return RedirectResponse("/w/alerts", 303)
+
+
+@router.post("/alerts/{aid}/delete")
+def alert_delete(aid: int, request: Request, db: Session = Depends(get_db), user: User = Depends(require("signed_in"))):
+    a = db.get(m.OpportunityAlert, aid)
+    if not a or a.user_id != user.id:
+        raise HTTPException(404)
+    db.delete(a)
+    db.commit()
+    flash(request, "Alert deleted.")
     return RedirectResponse("/w/alerts", 303)
 
 

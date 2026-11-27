@@ -6,11 +6,12 @@
 <h1>Project map</h1>
 <p class="muted u-maxw">Publicly documented projects. <span class="chip chip-official">Official record</span> and <span class="chip chip-cit">Citizen observation - not an official finding</span> are always shown separately.</p>
 {% if not settings.map_tile_url %}<div class="cov" role="note"><strong>No base map tiles.</strong> Third-party map tiles are off by default so that no visitor data leaves this site. Markers are placed by coordinates; the list and tile map below carry the same information.</div>{% endif %}
-<div class="u-mt">
-<div id="leaflet-map" role="application" aria-label="Map of documented projects. A list with the same information follows." data-tile="{{ settings.map_tile_url }}" data-attr="{{ settings.map_tile_attribution }}"
+<p class="u-mt"><a href="#map-list">Skip the map and go to the project list</a></p>
+<div>
+<div id="leaflet-map" role="group" aria-label="Map of documented projects. A list with the same information follows." data-tile="{{ settings.map_tile_url }}" data-attr="{{ settings.map_tile_attribution }}"
  data-points="{{ points_json }}"></div></div>
 <div class="grid gc u-mt5">
-<section class="card"><h2>Projects{{ ' in ' ~ county if county }}</h2>
+<section class="card" id="map-list" tabindex="-1"><h2>Projects{{ ' in ' ~ county if county }}</h2>
 {% if projects %}<ul class="res">{% for p in projects %}<li><h3><a href="/projects/{{ p.id }}">{{ p.name }}</a></h3><div class="meta"><span>{{ p.county }}</span><span>Official status: <b>{{ p.official_status }}</b></span><span>{{ insp.get(p.id, 0) }} official inspection(s)</span><span>{{ obs.get(p.id, 0) }} approved citizen observation(s)</span></div></li>{% endfor %}</ul>
 {% else %}<div class="empty"><p>No documented projects{{ ' in this county' if county }}.</p></div>{% endif %}</section>
 <section class="card"><h2>Projects per county</h2>

@@ -10,21 +10,21 @@
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="layout-search u-mt">
   <form class="filters" id="filters" method="get" action="{{ '/w/search' if workspace else '/tenders' }}" aria-label="Filters">
-    <h2>Filter</h2>
+    <h2>Filter tenders</h2>
     <div class="field"><label for="q">Keywords</label><input id="q" name="q" type="search" value="{{ f.q }}" maxlength="200"></div>
     <div class="field"><label for="entity_id">Procuring entity</label><select id="entity_id" name="entity_id"><option value="">All</option>
       {% for e in entities %}<option value="{{ e.id }}" {{ 'selected' if f.entity_id == e.id }}>{{ e.name }}</option>{% endfor %}</select></div>
     {% for key, label in [('county','County'),('sector','Sector'),('category','Category'),('method','Procurement method'),('status','Status')] %}
     <div class="field"><label for="{{ key }}">{{ label }}</label><select id="{{ key }}" name="{{ key }}"><option value="">All</option>
       {% for v in facets[key] %}<option {{ 'selected' if f[key] == v }}>{{ v }}</option>{% endfor %}</select></div>{% endfor %}
-    <div class="field"><label for="published_from">Published from</label><input id="published_from" name="published_from" type="date" value="{{ f.published_from }}"></div>
-    <div class="field"><label for="published_to">Published to</label><input id="published_to" name="published_to" type="date" value="{{ f.published_to }}"></div>
+    <div class="pair"><div class="field"><label for="published_from">Published from</label><input id="published_from" name="published_from" type="date" value="{{ f.published_from }}"></div>
+    <div class="field"><label for="published_to">Published to</label><input id="published_to" name="published_to" type="date" value="{{ f.published_to }}"></div></div>
     <div class="field"><label for="closing_within">Closing within (days)</label><input id="closing_within" name="closing_within" type="number" min="0" max="3650" inputmode="numeric" value="{{ f.closing_within if f.closing_within is not none else '' }}"></div>
-    <div class="field"><label for="value_min">Estimate min (KES)</label><input id="value_min" name="value_min" type="number" min="0" inputmode="numeric" value="{{ f.value_min if f.value_min is not none else '' }}"></div>
-    <div class="field"><label for="value_max">Estimate max (KES)</label><input id="value_max" name="value_max" type="number" min="0" inputmode="numeric" value="{{ f.value_max if f.value_max is not none else '' }}"></div>
+    <div class="pair"><div class="field"><label for="value_min">Estimate min (KES)</label><input id="value_min" name="value_min" type="number" min="0" inputmode="numeric" value="{{ f.value_min if f.value_min is not none else '' }}"></div>
+    <div class="field"><label for="value_max">Estimate max (KES)</label><input id="value_max" name="value_max" type="number" min="0" inputmode="numeric" value="{{ f.value_max if f.value_max is not none else '' }}"></div></div>
     <div class="field"><label for="sort">Sort</label><select id="sort" name="sort">
       {% for v, l in [('newest','Newest published'),('closing','Closing soonest'),('value_desc','Estimate high to low'),('value_asc','Estimate low to high')] %}<option value="{{ v }}" {{ 'selected' if f.sort == v }}>{{ l }}</option>{% endfor %}</select></div>
-    <div class="row"><button class="btn primary" type="submit">Apply</button><a class="btn" href="{{ '/w/search' if workspace else '/tenders' }}">Clear</a><button class="btn filter-toggle" id="filters-done" type="button">Done</button></div>
+    <div class="row"><button class="btn primary" type="submit">Apply filters</button><a class="btn" href="{{ '/w/search' if workspace else '/tenders' }}">Clear</a><button class="btn filter-toggle" id="filters-done" type="button">Done</button></div>
   </form>
   <section aria-live="polite">
     <div class="row between"><p class="u-mb0"><b>{{ res.total }}</b> tender{{ '' if res.total == 1 else 's' }} found</p>

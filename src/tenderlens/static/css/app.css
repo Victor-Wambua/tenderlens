@@ -271,3 +271,20 @@ meter{width:100%;height:14px}
 .h0b{display:inline-block;width:14px;height:14px;background:var(--heat0);border:1px solid var(--rule-strong);vertical-align:-2px;margin-right:4px}
 .tabs a{font-weight:600;font-size:var(--fs-sm);border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;min-height:var(--hit);display:inline-flex;align-items:center;color:var(--ink2);text-decoration:none;white-space:nowrap}
 .tabs a[aria-current="page"]{color:var(--primary-ink);border-bottom-color:var(--primary)}
+
+/* ux review */
+.ws-main{max-width:none;margin:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.filters .field{margin-bottom:var(--sp-3)}
+@media (max-width:1000px){
+  .filters{visibility:hidden;transition:transform .2s,visibility 0s .2s}
+  .filters.open{visibility:visible;transition:transform .2s}
+}
+@media (max-width:700px){
+  .masthead-in{gap:var(--sp-2)}
+  .brand{font-size:1.1rem;gap:6px;min-width:0}
+  .mast-tools{gap:6px}
+  .mast-tools .btn{padding:4px 10px}
+  .theme-btn{min-width:0}
+  .btn.sm{min-height:44px}
+}
