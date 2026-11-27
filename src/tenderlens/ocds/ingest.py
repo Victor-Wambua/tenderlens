@@ -97,6 +97,8 @@ def ingest_file(db: Session, path: Path, dataset: m.SourceDataset, source_url: s
     db.add(run)
     db.flush()
     counts: dict[str, int] = defaultdict(int)
+    for k in ("releases_seen", "releases_new", "releases_unchanged", "releases_invalid"):
+        counts[k] = 0
     touched: dict[str, None] = {}
     try:
         for rel, perr in iter_releases(path):

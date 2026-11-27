@@ -84,7 +84,7 @@ def synthetic_loaded(db: Session) -> bool:
 def render(request: Request, db: Session, name: str, status: int = 200, **ctx: Any) -> HTMLResponse:
     user = session_user(request, db)
     flash = request.session.pop("flash", None)
-    base = {"request": request, "user": user, "csrf": csrf_token(request), "flash": flash, "settings": settings,
+    base = {"request": request, "user": user, "csrf_value": csrf_token(request), "flash": flash, "settings": settings,
             "ref": reference_date(), "show_synthetic": settings.synthetic_banner and synthetic_loaded(db),
             "path": request.url.path, "licence_flag": LICENCE_UNDECLARED}
     base.update(ctx)

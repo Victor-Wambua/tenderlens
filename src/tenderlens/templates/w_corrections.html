@@ -3,12 +3,12 @@
 {% block title %}Corrections queue{% endblock %}
 {% block content %}
 <h1>Corrections queue</h1>
-<nav class="tabs" aria-label="Status">{% for s in ['open','accepted','rejected'] %}<a href="?status={{ s }}" {% if status == s %}aria-current="page"{% endif %}>{{ s | capitalize }}</a>{% endfor %}</nav>
+<nav class="tabs" aria-label="Status">{% for s in ['open','accepted','rejected'] %}<a href="?status={{ s }}" {% if cstatus == s %}aria-current="page"{% endif %}>{{ s | capitalize }}</a>{% endfor %}</nav>
 {% if rows %}{% for c in rows %}<section class="card u-mt2"><div class="row between"><b>#{{ c.id }} {{ c.record_type }} {{ c.record_id }}</b><span class="chip chip-plain">{{ c.kind }}</span></div>
 <p>{{ c.description }}</p>{% if c.proposed_field %}<p class="small">Proposed: <code>{{ c.proposed_field }}</code> = <code>{{ c.proposed_value }}</code></p>{% endif %}<p class="small muted">Contact: {{ c.contact_email or 'signed-in user' }} &middot; <a href="/{{ 'tenders' if c.record_type == 'tender' else c.record_type ~ 's' }}/{{ c.record_id }}">View record</a></p>
 {% if c.status == 'open' %}<form method="post" action="/w/corrections/{{ c.id }}/decide" class="row">{{ csrf() }}<select name="decision" aria-label="Decision"><option value="accept">Accept</option><option value="reject">Reject</option></select>
 <input name="value" placeholder="Override value (optional)" maxlength="300"><input name="reason" placeholder="Reason (required)" required minlength="5"><button class="btn primary" type="submit">Decide</button></form>
 {% else %}<p class="small"><b>Decision:</b> {{ c.status }} - {{ c.decision_reason }}</p>{% endif %}</section>{% endfor %}
-{% else %}<div class="empty u-mt"><p>Nothing {{ status }}.</p></div>{% endif %}
+{% else %}<div class="empty u-mt"><p>Nothing {{ cstatus }}.</p></div>{% endif %}
 {% if hist %}<h2 class="u-mt5">Recent change history</h2><div class="tbl-wrap"><table class="stack-m"><thead><tr><th>When</th><th>Record</th><th>Field</th><th>Old</th><th>New</th><th>Reason</th></tr></thead><tbody>{% for h in hist %}<tr><td data-l="When" class="mono">{{ h.changed_at.strftime('%Y-%m-%d %H:%M') }}</td><td data-l="Record">{{ h.record_type }} {{ h.record_id }}</td><td data-l="Field">{{ h.field }}</td><td data-l="Old">{{ h.old_value }}</td><td data-l="New">{{ h.new_value }}</td><td data-l="Reason">{{ h.reason }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 {% endblock %}

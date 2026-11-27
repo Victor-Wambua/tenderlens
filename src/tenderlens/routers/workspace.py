@@ -268,7 +268,7 @@ def alert_create(request: Request, db: Session = Depends(get_db), user: User = D
 def corr_queue(request: Request, db: Session = Depends(get_db), user: User = Depends(require("moderate")), status: str = "open"):
     rows = list(db.scalars(select(m.Correction).where(m.Correction.status == status).order_by(m.Correction.id)))
     hist = list(db.scalars(select(m.RecordHistory).order_by(m.RecordHistory.id.desc()).limit(20)))
-    return render(request, db, "w_corrections.html", rows=rows, status=status, hist=hist)
+    return render(request, db, "w_corrections.html", rows=rows, cstatus=status, hist=hist)
 
 
 @router.post("/corrections/{cid}/decide")

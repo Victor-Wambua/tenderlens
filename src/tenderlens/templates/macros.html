@@ -1,4 +1,4 @@
-{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf }}">{% endmacro %}
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_value }}">{% endmacro %}
 
 {% macro chip(text, kind='plain') %}<span class="chip chip-{{ kind }}">{{ text }}</span>{% endmacro %}
 

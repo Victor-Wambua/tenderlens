@@ -20,10 +20,14 @@ def is_sqlite(db: Session) -> bool:
     return db.get_bind().dialect.name == "sqlite"
 
 
+def ensure_fts(db: Session) -> None:
+    db.execute(text("CREATE VIRTUAL TABLE IF NOT EXISTS tenders_fts USING fts5(title, description, entity, suppliers, ocid, tokenize='porter unicode61')"))
+
+
 def rebuild_fts(db: Session) -> None:
     if not is_sqlite(db):
         return
-    db.execute(text("CREATE VIRTUAL TABLE IF NOT EXISTS tenders_fts USING fts5(title, description, entity, suppliers, ocid, tokenize='porter unicode61')"))
+    ensure_fts(db)
     db.execute(text("DELETE FROM tenders_fts"))
     db.execute(text(
         "INSERT INTO tenders_fts(rowid, title, description, entity, suppliers, ocid) "
@@ -92,6 +96,7 @@ def _apply(db: Session, stmt: Select[Any], f: TenderFilters, ref: date, with_val
     T = m.Tender
     if f.q:
         if is_sqlite(db):
+            ensure_fts(db)
             ids = text("SELECT rowid FROM tenders_fts WHERE tenders_fts MATCH :q").bindparams(q=fts_query(f.q) or '""')
             stmt = stmt.where(T.id.in_(ids))
         else:

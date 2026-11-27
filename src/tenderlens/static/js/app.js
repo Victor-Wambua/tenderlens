@@ -43,7 +43,7 @@
     var map = L.map(mapEl, { zoomControl: true, attributionControl: true }).setView([0.2, 37.9], 6);
     var tile = mapEl.getAttribute("data-tile");
     if (tile) L.tileLayer(tile, { maxZoom: 18, attribution: mapEl.getAttribute("data-attr") || "" }).addTo(map);
-    else map.attributionControl.addAttribution("No base map: third-party tiles are disabled by default");
+    else map.attributionControl.setPrefix("Leaflet"); map.attributionControl.addAttribution("No base map: third-party tiles are disabled by default");
     var group = [];
     pts.forEach(function (p) {
       var mk = L.circleMarker([p.lat, p.lon], { radius: 9, color: "#0B5A52", weight: 3, fillColor: "#ffffff", fillOpacity: 1 }).addTo(map);
