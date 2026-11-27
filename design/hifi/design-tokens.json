@@ -1,0 +1,251 @@
+{
+  "name": "TenderLens",
+  "light": {
+    "paper": "#F6F3EA",
+    "surface": "#FFFFFF",
+    "surface2": "#FBF9F3",
+    "ink": "#17231F",
+    "ink2": "#4A5752",
+    "rule": "#D8D1BF",
+    "ruleStrong": "#8A846C",
+    "primary": "#0B5A52",
+    "onPrimary": "#FFFFFF",
+    "primarySoft": "#DFF0EC",
+    "primaryInk": "#0B5A52",
+    "link": "#1B4F8A",
+    "indicator": "#8A4B00",
+    "indicatorBg": "#FBEFD9",
+    "indicatorLine": "#B7791A",
+    "ok": "#1F6B3A",
+    "okBg": "#E3F1E6",
+    "citizen": "#5B3F8C",
+    "citizenBg": "#EEE8F7",
+    "synth": "#243A73",
+    "synthBg": "#E4E9F5",
+    "danger": "#A12B1F",
+    "dangerBg": "#FBE6E2",
+    "focus": "#1B4F8A",
+    "c1": "#0B5A52",
+    "c2": "#B8791A",
+    "c3": "#2F6DB5",
+    "c4": "#8E4A7B",
+    "c5": "#5E6B66",
+    "c6": "#B5502B",
+    "heat0": "#EFEBDD",
+    "heat1": "#CFE5DF",
+    "heat2": "#8FC4B9",
+    "heat3": "#4C9A8C",
+    "heat4": "#0B5A52",
+    "heatInk0": "#17231F",
+    "heatInk1": "#17231F",
+    "heatInk2": "#17231F",
+    "heatInk3": "#17231F",
+    "heatInk4": "#FFFFFF"
+  },
+  "dark": {
+    "paper": "#0E1715",
+    "surface": "#15211E",
+    "surface2": "#1A2825",
+    "ink": "#E7EEE9",
+    "ink2": "#A5B3AD",
+    "rule": "#2B3A36",
+    "ruleStrong": "#6F8279",
+    "primary": "#62C7B7",
+    "onPrimary": "#06201C",
+    "primarySoft": "#173430",
+    "primaryInk": "#7FD6C8",
+    "link": "#8DB8F0",
+    "indicator": "#F0B960",
+    "indicatorBg": "#2E2312",
+    "indicatorLine": "#8A6420",
+    "ok": "#7CD39A",
+    "okBg": "#16301F",
+    "citizen": "#C3AEF0",
+    "citizenBg": "#2A2140",
+    "synth": "#A9BEF2",
+    "synthBg": "#1B2540",
+    "danger": "#FF9E92",
+    "dangerBg": "#3A1814",
+    "focus": "#8DB8F0",
+    "c1": "#62C7B7",
+    "c2": "#E0A64A",
+    "c3": "#78A9E8",
+    "c4": "#CF8DBC",
+    "c5": "#9AA9A3",
+    "c6": "#E68763",
+    "heat0": "#1B2825",
+    "heat1": "#1E403A",
+    "heat2": "#2A6A60",
+    "heat3": "#43A090",
+    "heat4": "#7FD6C8",
+    "heatInk0": "#E7EEE9",
+    "heatInk1": "#E7EEE9",
+    "heatInk2": "#E7EEE9",
+    "heatInk3": "#0E1715",
+    "heatInk4": "#0E1715"
+  },
+  "contrastPairs": [
+    [
+      "ink",
+      "paper",
+      "Body text on paper",
+      4.5
+    ],
+    [
+      "ink",
+      "surface",
+      "Body text on surface",
+      4.5
+    ],
+    [
+      "ink2",
+      "paper",
+      "Muted text on paper",
+      4.5
+    ],
+    [
+      "ink2",
+      "surface",
+      "Muted text on surface",
+      4.5
+    ],
+    [
+      "primaryInk",
+      "primarySoft",
+      "Official/verified chip",
+      4.5
+    ],
+    [
+      "onPrimary",
+      "primary",
+      "Primary button text",
+      4.5
+    ],
+    [
+      "primary",
+      "paper",
+      "Primary as text/icon on paper",
+      4.5
+    ],
+    [
+      "primary",
+      "surface",
+      "Primary as text on surface",
+      4.5
+    ],
+    [
+      "link",
+      "surface",
+      "Link on surface",
+      4.5
+    ],
+    [
+      "link",
+      "paper",
+      "Link on paper",
+      4.5
+    ],
+    [
+      "indicator",
+      "indicatorBg",
+      "Indicator chip/banner",
+      4.5
+    ],
+    [
+      "ok",
+      "okBg",
+      "Success message",
+      4.5
+    ],
+    [
+      "citizen",
+      "citizenBg",
+      "Citizen observation chip",
+      4.5
+    ],
+    [
+      "synth",
+      "synthBg",
+      "Synthetic data label",
+      4.5
+    ],
+    [
+      "danger",
+      "dangerBg",
+      "Error message",
+      4.5
+    ],
+    [
+      "danger",
+      "surface",
+      "Error text on surface",
+      4.5
+    ],
+    [
+      "focus",
+      "paper",
+      "Focus ring on paper (3:1)",
+      3
+    ],
+    [
+      "focus",
+      "surface",
+      "Focus ring on surface (3:1)",
+      3
+    ],
+    [
+      "ruleStrong",
+      "surface",
+      "Input border on surface (3:1)",
+      3
+    ],
+    [
+      "c1",
+      "surface",
+      "Chart series 1 (3:1 graphical)",
+      3
+    ],
+    [
+      "c2",
+      "surface",
+      "Chart series 2 (3:1)",
+      3
+    ],
+    [
+      "c3",
+      "surface",
+      "Chart series 3 (3:1)",
+      3
+    ],
+    [
+      "c4",
+      "surface",
+      "Chart series 4 (3:1)",
+      3
+    ],
+    [
+      "c5",
+      "surface",
+      "Chart series 5 (3:1)",
+      3
+    ],
+    [
+      "c6",
+      "surface",
+      "Chart series 6 (3:1)",
+      3
+    ],
+    [
+      "heat4",
+      "heat0",
+      "Heatmap darkest vs lightest (3:1)",
+      3
+    ],
+    [
+      "indicatorLine",
+      "surface",
+      "Indicator border (3:1)",
+      3
+    ]
+  ]
+}
