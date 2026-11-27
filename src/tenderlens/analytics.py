@@ -175,3 +175,19 @@ def verify_snapshot(db: Session, snap: m.AnalyticsSnapshot) -> bool:
 
 def today_ref(ref: date) -> str:
     return ref.isoformat()
+
+
+_CACHE: dict[tuple[str, int, int], tuple[float, dict[str, Any]]] = {}
+
+
+def coverage_cached(db: Session, ttl: float = 30.0) -> dict[str, Any]:
+    """Coverage block for page banners. Cached briefly per database and data state so list pages stay cheap."""
+    import time
+    key = (str(db.get_bind().engine.url), db.scalar(select(func.coalesce(func.max(m.RawRelease.id), 0))) or 0,
+           db.scalar(select(func.coalesce(func.max(m.RecordHistory.id), 0))) or 0)
+    hit = _CACHE.get(key)
+    if hit and time.monotonic() - hit[0] < ttl:
+        return hit[1]
+    cov: dict[str, Any] = compute(db, None)["coverage"]
+    _CACHE[key] = (time.monotonic(), cov)
+    return cov

@@ -68,6 +68,15 @@ def urlencode_dict(d: dict[str, Any], page: int) -> str:
     return urlencode({**{k: v for k, v in d.items() if v not in (None, "")}, "page": page})
 
 
+def days_until(d: str | None) -> int | None:
+    from datetime import date as _d
+    try:
+        return (_d.fromisoformat(d) - reference_date()).days if d else None
+    except ValueError:
+        return None
+
+
+templates.env.filters["days_until"] = days_until
 templates.env.filters["urlencode_dict"] = urlencode_dict
 templates.env.filters["kes"] = kes
 templates.env.filters["val"] = val

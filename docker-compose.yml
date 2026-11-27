@@ -1,0 +1,28 @@
+# STAGING CONFIGURATION - NOT RUN on the development machine (no Docker/Postgres available).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: tenderlens
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: tenderlens
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tenderlens"]
+      interval: 10s
+  app:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      TL_ENV: staging
+      TL_SECRET_KEY: ${TL_SECRET_KEY:?set in .env}
+      TL_DATABASE_URL: postgresql+psycopg://tenderlens:${POSTGRES_PASSWORD}@db:5432/tenderlens
+      TL_SECURE_COOKIES: "true"
+      TL_COMMERCIAL_EXPORTS: "false"
+      TL_UPLOAD_DIR: /data/uploads
+    volumes: ["uploads:/data/uploads"]
+    ports: ["8000:8000"]
+volumes:
+  pgdata:
+  uploads:

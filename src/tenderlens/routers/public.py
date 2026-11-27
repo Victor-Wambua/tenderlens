@@ -53,7 +53,7 @@ def home(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
                               .order_by(m.Tender.closing_date).limit(5)))
     stats = {"tenders": db.scalar(select(func.count(m.Tender.id))), "contracts": db.scalar(select(func.count(m.Contract.id))),
              "suppliers": db.scalar(select(func.count(m.Supplier.id))), "entities": db.scalar(select(func.count(m.Entity.id)))}
-    cov = analytics.compute(db, None)["coverage"]
+    cov = analytics.coverage_cached(db)
     return render(request, db, "home.html", stats=stats, closing=closing, cov=cov, counts=ind_counts(db))
 
 
@@ -62,7 +62,7 @@ def tenders(request: Request, db: Session = Depends(get_db)) -> HTMLResponse:
     f = search.TenderFilters.from_params(request.query_params)
     res = search.search_tenders(db, f, today())
     return render(request, db, "tenders.html", f=f, res=res, facets=search.facets(db), entities=list(db.scalars(select(m.Entity).order_by(m.Entity.name))),
-                  workspace=False, qs=f.as_query())
+                  workspace=False, qs=f.as_query(), cov=analytics.coverage_cached(db))
 
 
 @router.get("/tenders/{tid}", response_class=HTMLResponse)

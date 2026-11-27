@@ -15,7 +15,7 @@
 <a class="skip" href="#main">Skip to content</a>
 {% if show_synthetic %}<div class="syn-banner" role="note">Synthetic demonstration data <span>- every record here is fictional and authored for testing. It is not PPRA data.</span></div>{% endif %}
 <header class="masthead"><div class="masthead-in">
-  <a class="brand" href="/" aria-label="TenderLens home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fff" stroke="#0B5A52" stroke-width="3.5"/><path d="M10 12h12M10 16.5h12M10 21h7" stroke="#17231F" stroke-width="1.8"/><path d="M25 25l10 10" stroke="#0B5A52" stroke-width="4.5"/></svg><span>TenderLens<small>Public procurement</small></span></a>
+  <a class="brand" href="/" aria-label="TenderLens home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fff" stroke="#0B5A52" stroke-width="3.5"/><path d="M10 12h12M10 16.5h12M10 21h7" stroke="#17231F" stroke-width="1.8"/><path d="M25 25l10 10" stroke="#0B5A52" stroke-width="4.5"/></svg><span>TenderLens<small>Procurement intelligence</small></span></a>
   <nav class="topnav" aria-label="Primary">
     {% for href, label in [('/tenders','Tenders'),('/contracts','Contracts'),('/suppliers','Suppliers'),('/entities','Entities'),('/analytics','Analytics'),('/map','Project map'),('/indicators','Indicators'),('/opportunities','Opportunities')] %}
     <a href="{{ href }}" {% if path == href or path.startswith(href + '/') %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
@@ -24,7 +24,7 @@
     <button class="btn sm theme-btn" id="theme-btn" type="button" aria-pressed="false" aria-label="Toggle dark theme">Theme</button>
     {% if user %}<a class="btn sm" href="/w">Workspace</a>
       <form class="inline" method="post" action="/signout">{{ csrf() }}<button class="btn sm hide-m" type="submit">Sign out</button></form>
-    {% else %}<a class="btn sm primary" href="/signin">Sign in</a>{% endif %}
+    {% else %}<a class="btn sm hide-m" href="/signin">Sign in</a><a class="btn sm primary" href="/signup">Create account</a>{% endif %}
   </div>
 </div></header>
 {% if flash %}<div class="flash"><div class="msg {{ flash.kind }}" role="status">{{ flash.msg }}</div></div>{% endif %}

@@ -42,7 +42,7 @@ def overview(request: Request, db: Session = Depends(get_db), user: User = Depen
         "n_cols": db.scalar(select(func.count(m.Collection.id)).where(m.Collection.user_id == uid)),
         "n_alerts": db.scalar(select(func.count(m.OpportunityAlert.id)).where(m.OpportunityAlert.user_id == uid)),
         "saved": list(db.scalars(select(m.SavedSearch).where(m.SavedSearch.user_id == uid).order_by(m.SavedSearch.id.desc()).limit(5))),
-        "counts": ind_counts(db), "cov": analytics.compute(db, None)["coverage"],
+        "counts": ind_counts(db), "cov": analytics.coverage_cached(db),
         "q_corr": db.scalar(select(func.count(m.Correction.id)).where(m.Correction.status == "open")) if user.role in {"moderator", "admin"} else None,
         "q_obs": db.scalar(select(func.count(m.Observation.id)).where(m.Observation.status == "pending")) if user.role in {"moderator", "admin"} else None,
         "last_run": db.scalar(select(m.IngestRun).order_by(m.IngestRun.id.desc()).limit(1)) if user.role == "admin" else None,
@@ -55,7 +55,7 @@ def adv_search(request: Request, db: Session = Depends(get_db), user: User = Dep
     f = search.TenderFilters.from_params(request.query_params)
     res = search.search_tenders(db, f, today())
     return render(request, db, "tenders.html", f=f, res=res, facets=search.facets(db), entities=list(db.scalars(select(m.Entity).order_by(m.Entity.name))),
-                  workspace=True, qs=f.as_query(), collections=list(db.scalars(select(m.Collection).where(m.Collection.user_id == user.id))))
+                  workspace=True, qs=f.as_query(), cov=analytics.coverage_cached(db), collections=list(db.scalars(select(m.Collection).where(m.Collection.user_id == user.id))))
 
 
 @router.get("/compare", response_class=HTMLResponse)

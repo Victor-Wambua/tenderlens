@@ -1,0 +1,18 @@
+# Not pushed or executed anywhere yet; written for when the repository is published.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.12
+      - run: uv sync --all-groups
+      - run: uv run ruff check src tests migrations
+      - run: uv run mypy src
+      - run: uv run bandit -r src -q
+      - run: uv run pip-audit
+      - run: uv run playwright install --with-deps chromium
+      - name: Tests (e2e use the Playwright-managed Chromium)
+        run: uv run pytest --cov=tenderlens --cov-report=term --cov-fail-under=90

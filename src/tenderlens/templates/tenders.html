@@ -1,9 +1,11 @@
 {% extends ("ws.html" if workspace else "base.html") %}
-{% from "macros.html" import csrf, pager, dclass, chip with context %}
+{% from "macros.html" import csrf, pager, dclass, chip, coverage with context %}
 {% block title %}{{ 'Advanced search' if workspace else 'Tenders' }}{% endblock %}
 {% block content %}
+<p class="eyebrow">{{ 'Research' if workspace else 'Discover' }}</p>
 <h1>{{ 'Advanced search' if workspace else 'Tender discovery' }}</h1>
 <p class="muted u-maxw">Search tenders and awards from loaded datasets. Filters are kept in the address so a search can be shared or saved.</p>
+<div class="u-mt2">{{ coverage(cov.statement) }}</div>
 <button class="btn filter-toggle u-mt2" id="filter-toggle" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
 <div class="sheet-bg" id="sheet-bg"></div>
 <div class="layout-search u-mt">
@@ -40,7 +42,7 @@
     <ul class="res u-mt">
       {% for t in res.rows %}
       <li {% if t.status == 'active' and t.closing_date %}class="closing"{% endif %}>
-        <div class="row between"><span class="folio">{{ t.ocid }}</span><span>{{ chip(t.status or 'status not published', 'ok' if t.status == 'active' else 'plain') }} {{ dclass(t.data_class) }}</span></div>
+        <div class="row between"><span class="folio">{{ t.ocid }}</span><span>{% set dl = t.closing_date | days_until %}{% if t.status == 'active' and dl is not none and dl >= 0 %}{{ chip('Closes today' if dl == 0 else 'Closing in ' ~ dl ~ ' days', 'bad' if dl <= 7 else 'ok') }}{% else %}{{ chip(t.status or 'status not published', 'plain') }}{% endif %} {{ dclass(t.data_class) }}</span></div>
         <h3><a href="/tenders/{{ t.id }}">{{ t.title }}</a></h3>
         <div class="meta"><span><b>{{ t.entity.name if t.entity else 'Entity not published' }}</b></span><span>{{ t.county or 'County not published' }}</span><span>{{ t.sector or 'Sector not published' }}</span><span>{{ t.category or '-' }}</span><span>{{ t.method or 'Method not published' }}</span><span>Estimate: <b class="mono">{{ t.estimate_minor | kes }}</b></span><span>Closes: <b class="mono">{{ t.closing_date or 'Not published' }}</b></span></div>
       </li>{% endfor %}
