@@ -119,6 +119,82 @@ def saved_delete(sid: int, request: Request, db: Session = Depends(get_db), user
     return RedirectResponse("/w/saved", 303)
 
 
+@router.post("/saved/{sid}/rename")
+def saved_rename(sid: int, request: Request, db: Session = Depends(get_db), user: User = Depends(require("signed_in")), name: str = Form("")):
+    s = db.get(m.SavedSearch, sid)
+    if not s or s.user_id != user.id:
+        raise HTTPException(404)
+    name = name.strip()[:120]
+    if not name:
+        flash(request, "Give the saved search a name.", "bad")
+        return RedirectResponse("/w/saved", 303)
+    old, s.name = s.name, name
+    db.commit()
+    audit(db, request, user, "saved_search.rename", f"saved_search:{sid}", f"{old[:60]} -> {name[:60]}")
+    flash(request, "Saved search renamed.")
+    return RedirectResponse("/w/saved", 303)
+
+
+@router.post("/saved/{sid}/seen")
+def saved_seen(sid: int, request: Request, db: Session = Depends(get_db), user: User = Depends(require("signed_in"))):
+    s = db.get(m.SavedSearch, sid)
+    if not s or s.user_id != user.id:
+        raise HTTPException(404)
+    s.last_seen_count = search.search_tenders(db, search.TenderFilters.from_params(s.query), today(), page_size=1)["total"]
+    db.commit()
+    audit(db, request, user, "saved_search.seen", f"saved_search:{sid}", f"seen_count={s.last_seen_count}")
+    flash(request, "Marked as seen. New matches will count from now.")
+    return RedirectResponse("/w/saved", 303)
+
+
+# ---- watchlist (tenders and procuring entities; owner-only)
+WATCH_TYPES = {"tender": m.Tender, "entity": m.Entity}
+
+
+@router.get("/watchlist", response_class=HTMLResponse)
+def watchlist(request: Request, db: Session = Depends(get_db), user: User = Depends(require("signed_in"))):
+    rows = list(db.scalars(select(m.WatchItem).where(m.WatchItem.user_id == user.id).order_by(m.WatchItem.id.desc())))
+    out = []
+    for w in rows:
+        rec = db.get(WATCH_TYPES[w.item_type], w.item_id) if w.item_type in WATCH_TYPES else None
+        if rec is None:
+            out.append({"w": w, "gone": True})
+        elif w.item_type == "tender":
+            out.append({"w": w, "kind": "Tender", "name": rec.title, "url": f"/tenders/{rec.id}", "status": rec.status or "status not published",
+                        "note": f"Closes {rec.closing_date}" if rec.closing_date else "Closing date not published"})
+        else:
+            n = db.scalar(select(func.count(m.Tender.id)).where(m.Tender.entity_id == rec.id)) or 0
+            out.append({"w": w, "kind": "Buyer / agency", "name": rec.name, "url": f"/entities/{rec.id}", "status": "",
+                        "note": f"{n} tender record{'' if n == 1 else 's'}"})
+    return render(request, db, "w_watchlist.html", rows=out)
+
+
+@router.post("/watchlist")
+def watch_add(request: Request, db: Session = Depends(get_db), user: User = Depends(require("signed_in")), item_type: str = Form(""), item_id: int = Form(0)):
+    if item_type not in WATCH_TYPES or item_id <= 0 or db.get(WATCH_TYPES[item_type], item_id) is None:
+        raise HTTPException(422, "Bad item")
+    exists = db.scalar(select(m.WatchItem.id).where(m.WatchItem.user_id == user.id, m.WatchItem.item_type == item_type, m.WatchItem.item_id == item_id))
+    if not exists:
+        db.add(m.WatchItem(user_id=user.id, item_type=item_type, item_id=item_id))
+        db.commit()
+        audit(db, request, user, "watchlist.add", f"{item_type}:{item_id}")
+    flash(request, "Added to your watchlist.")
+    return back(request, "/w/watchlist")
+
+
+@router.post("/watchlist/{wid}/remove")
+def watch_remove(wid: int, request: Request, db: Session = Depends(get_db), user: User = Depends(require("signed_in"))):
+    w = db.get(m.WatchItem, wid)
+    if not w or w.user_id != user.id:
+        raise HTTPException(404)
+    target = f"{w.item_type}:{w.item_id}"
+    db.delete(w)
+    db.commit()
+    audit(db, request, user, "watchlist.remove", target)
+    flash(request, "Removed from your watchlist.")
+    return RedirectResponse("/w/watchlist", 303)
+
+
 # ---- evidence collections
 @router.get("/collections", response_class=HTMLResponse)
 def collections_list(request: Request, db: Session = Depends(get_db), user: User = Depends(require("signed_in"))):

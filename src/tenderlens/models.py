@@ -386,6 +386,17 @@ class OpportunityAlert(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
 
+class WatchItem(Base):
+    """A tender or procuring entity (buyer/agency) a user follows. Private to its owner."""
+    __tablename__ = "watch_items"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    item_type: Mapped[str] = mapped_column(String(20))  # tender / entity
+    item_id: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
+    __table_args__ = (UniqueConstraint("user_id", "item_type", "item_id", name="uq_watch_item"),)
+
+
 Index("ix_tenders_value", Tender.estimate_minor)
 
 

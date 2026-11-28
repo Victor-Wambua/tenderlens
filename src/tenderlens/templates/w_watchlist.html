@@ -1,0 +1,13 @@
+{% extends "ws.html" %}
+{% from "macros.html" import csrf with context %}
+{% block title %}Watchlist{% endblock %}
+{% block content %}
+<h1>Watchlist</h1>
+<p class="u-maxw">Follow a tender or a procuring entity (buyer or agency) to keep it in one place. The list is private to you. Email notifications are not configured in this build; open a record to see its current published state.</p>
+{% if rows %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Followed record</th><th>Type</th><th>Current state</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
+{% for r in rows %}<tr>
+{% if r.gone %}<td data-l="Record"><span class="notpub">Record no longer available</span></td><td data-l="Type">{{ r.w.item_type }}</td><td data-l="State">-</td>
+{% else %}<td data-l="Record"><a class="t" href="{{ r.url }}">{{ r.name }}</a></td><td data-l="Type">{{ r.kind }}</td><td data-l="State">{{ r.status }}{% if r.status %} - {% endif %}{{ r.note }}</td>{% endif %}
+<td><form method="post" action="/w/watchlist/{{ r.w.id }}/remove" class="inline" data-confirm="Stop following this record?">{{ csrf() }}<button class="btn sm danger" type="submit">Unfollow</button></form></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty"><h2>Nothing followed yet</h2><p>Open a <a href="/tenders">tender</a> or a procuring entity and choose Follow.</p></div>{% endif %}
+{% endblock %}

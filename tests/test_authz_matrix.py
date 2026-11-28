@@ -21,7 +21,7 @@ GETS = [
     ("/", ALL), ("/tenders", ALL), ("/tenders/1", ALL), ("/contracts", ALL), ("/contracts/7", ALL), ("/suppliers", ALL), ("/suppliers/1", ALL),
     ("/entities", ALL), ("/entities/1", ALL), ("/analytics", ALL), ("/map", ALL), ("/projects/1", ALL), ("/indicators", ALL), ("/indicators/I3", ALL),
     ("/sources", ALL), ("/opportunities", ALL), ("/corrections", ALL), ("/about", ALL), ("/healthz", ALL), ("/api/v1/tenders", ALL),
-    ("/api/v1/analytics", ALL), ("/w", SIGNED), ("/w/saved", SIGNED), ("/w/collections", SIGNED), ("/w/alerts", SIGNED), ("/w/field", SIGNED),
+    ("/api/v1/analytics", ALL), ("/w", SIGNED), ("/w/saved", SIGNED), ("/w/collections", SIGNED), ("/w/alerts", SIGNED), ("/w/watchlist", SIGNED), ("/w/field", SIGNED),
     ("/w/search", ANALYST_UP), ("/w/compare", ANALYST_UP), ("/w/reports", ANALYST_UP), ("/w/exports", ANALYST_UP),
     ("/w/corrections", MOD_UP), ("/w/ingestion", ADMIN), ("/w/users", ADMIN), ("/w/audit", ADMIN),
 ]
@@ -90,6 +90,7 @@ POSTS = [
     ("/w/saved", {"name": "n", "qs": "q=x"}, SIGNED),
     ("/w/collections", {"name": "c"}, SIGNED),
     ("/w/alerts", {"county": "Nyeri"}, SIGNED),
+    ("/w/watchlist", {"item_type": "tender", "item_id": "1"}, SIGNED),
     ("/account/apikeys", {"label": "k"}, ANALYST_UP),
 ]
 

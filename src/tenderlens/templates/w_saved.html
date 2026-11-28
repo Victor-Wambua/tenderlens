@@ -3,8 +3,12 @@
 {% block title %}Saved searches{% endblock %}
 {% block content %}
 <h1>Saved searches</h1>
-{% if rows %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Name</th><th class="n">Matches</th><th class="n">New since saved</th><th></th></tr></thead><tbody>
+<p class="u-maxw">"New since saved" counts matches added since you last saved or marked the search as seen.</p>
+{% if rows %}<div class="tbl-wrap"><table class="stack-m"><thead><tr><th>Name</th><th class="n">Matches</th><th class="n">New since saved</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>
 {% for r in rows %}<tr><td data-l="Name"><a class="t" href="/tenders?{{ r.qs }}">{{ r.s.name }}</a></td><td class="n" data-l="Matches">{{ r.total }}</td><td class="n" data-l="New">{{ r.new }}</td>
-<td><form method="post" action="/w/saved/{{ r.s.id }}/delete" class="inline" data-confirm="Delete this saved search?">{{ csrf() }}<button class="btn sm danger" type="submit">Delete</button></form></td></tr>{% endfor %}</tbody></table></div>
+<td><div class="row">
+<details class="rename"><summary class="btn sm">Rename</summary><form method="post" action="/w/saved/{{ r.s.id }}/rename" class="row">{{ csrf() }}<label class="sr-only" for="rn{{ r.s.id }}">New name for {{ r.s.name }}</label><input id="rn{{ r.s.id }}" name="name" value="{{ r.s.name }}" maxlength="120" required><button class="btn sm primary" type="submit">Save name</button></form></details>
+<form method="post" action="/w/saved/{{ r.s.id }}/seen" class="inline">{{ csrf() }}<button class="btn sm" type="submit" {% if not r.new %}disabled{% endif %}>Mark as seen</button></form>
+<form method="post" action="/w/saved/{{ r.s.id }}/delete" class="inline" data-confirm="Delete this saved search?">{{ csrf() }}<button class="btn sm danger" type="submit">Delete</button></form></div></td></tr>{% endfor %}</tbody></table></div>
 {% else %}<div class="empty"><h2>No saved searches</h2><p>Run a <a href="/tenders">tender search</a> and choose Save search.</p></div>{% endif %}
 {% endblock %}

@@ -194,6 +194,50 @@ def test_alerts_validation(as_role, db):
     assert "No alerts yet" in c.get("/w/alerts").text
 
 
+def test_saved_search_rename_and_mark_seen(as_role, db):
+    c = as_role("user")
+    post(c, "/w/saved", {"name": "Roads", "qs": "q=road"})
+    s = db.query(m.SavedSearch).one()
+    sid = s.id
+    s.last_seen_count = 0
+    db.commit()
+    assert "Mark as seen" in c.get("/w/saved").text
+    other = as_role("analyst")
+    assert post(other, f"/w/saved/{sid}/rename", {"name": "x"}).status_code == 404
+    assert post(other, f"/w/saved/{sid}/seen").status_code == 404
+    assert db.query(m.SavedSearch).one().name == "Roads" and db.query(m.SavedSearch).one().last_seen_count == 0
+    assert post(c, f"/w/saved/{sid}/rename", {"name": "   "}).status_code == 303 and db.query(m.SavedSearch).one().name == "Roads"
+    assert post(c, f"/w/saved/{sid}/rename", {"name": "Road works"}).status_code == 303 and db.query(m.SavedSearch).one().name == "Road works"
+    assert post(c, f"/w/saved/{sid}/seen").status_code == 303
+    row = db.query(m.SavedSearch).one()
+    assert row.last_seen_count > 0
+    acts = [a.action for a in db.query(m.AuditLog).all()]
+    assert "saved_search.rename" in acts and "saved_search.seen" in acts
+
+
+def test_watchlist_is_owner_only_audited_and_idempotent(as_role, db):
+    a, b = as_role("user"), as_role("analyst")
+    assert post(a, "/w/watchlist", {"item_type": "tender", "item_id": "1"}).status_code == 303
+    assert post(a, "/w/watchlist", {"item_type": "tender", "item_id": "1"}).status_code == 303   # idempotent
+    assert post(a, "/w/watchlist", {"item_type": "entity", "item_id": "1"}).status_code == 303
+    assert db.query(m.WatchItem).count() == 2
+    assert post(a, "/w/watchlist", {"item_type": "supplier", "item_id": "1"}).status_code == 422
+    assert post(a, "/w/watchlist", {"item_type": "tender", "item_id": "99999"}).status_code == 422
+    # tenant isolation: another user sees nothing and cannot remove it
+    assert "Nothing followed yet" in b.get("/w/watchlist").text
+    wid = db.query(m.WatchItem).first().id
+    assert post(b, f"/w/watchlist/{wid}/remove").status_code == 404 and db.query(m.WatchItem).count() == 2
+    assert "Unfollow" not in b.get("/w/watchlist").text and "Unfollow" in a.get("/w/watchlist").text
+    assert post(a, f"/w/watchlist/{wid}/remove").status_code == 303 and db.query(m.WatchItem).count() == 1
+    acts = [x.action for x in db.query(m.AuditLog).all()]
+    assert acts.count("watchlist.add") == 2 and "watchlist.remove" in acts
+    assert "Follow this tender" in a.get("/tenders/1").text and "Follow this buyer" in a.get("/entities/1").text
+
+
+def test_watchlist_follow_buttons_hidden_when_signed_out(client):
+    assert "Follow this tender" not in client.get("/tenders/1").text and "Follow this buyer" not in client.get("/entities/1").text
+
+
 def test_map_page_has_no_third_party_requests_by_default(client):
     html = client.get("/map").text
     assert 'data-tile=""' in html and "http://" not in html.replace("http://www.w3.org", "") and "https://" not in html

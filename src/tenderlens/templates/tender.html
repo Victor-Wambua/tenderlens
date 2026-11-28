@@ -30,5 +30,6 @@
   {% if user and collections %}<form method="post" action="/w/collections/add" class="row">{{ csrf() }}<input type="hidden" name="item_type" value="tender"><input type="hidden" name="item_id" value="{{ t.id }}">
     <label class="sr-only" for="col">Collection</label><select id="col" name="collection_id">{% for c in collections %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select><button class="btn" type="submit">Add to collection</button></form>
   {% elif user %}<p class="small"><a href="/w/collections">Create an evidence collection</a> to save this record.</p>{% else %}<p class="small"><a href="/signin?next=/tenders/{{ t.id }}">Sign in</a> to add this record to an evidence collection.</p>{% endif %}
+  {% if user %}<form method="post" action="/w/watchlist" class="u-mt">{{ csrf() }}<input type="hidden" name="item_type" value="tender"><input type="hidden" name="item_id" value="{{ t.id }}"><button class="btn" type="submit">Follow this tender</button></form>{% endif %}
   <p class="u-mt"><a href="/corrections?record_type=tender&record_id={{ t.id }}">Report an error in this record</a></p></section></div>
 {% endblock %}

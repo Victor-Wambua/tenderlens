@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% from "macros.html" import indicator_card, chip with context %}
+{% from "macros.html" import indicator_card, chip, csrf with context %}
 {% block title %}{{ e.name }}{% endblock %}
 {% block content %}
 <p class="folio">Procuring entity</p><h1>{{ e.name }}</h1>
+{% if user %}<form method="post" action="/w/watchlist" class="no-print">{{ csrf() }}<input type="hidden" name="item_type" value="entity"><input type="hidden" name="item_id" value="{{ e.id }}"><button class="btn" type="submit">Follow this buyer</button></form>{% endif %}
 <div class="grid g2">
 <section class="card"><h2>Publication completeness</h2>
 {% if completeness is not none %}<meter min="0" max="100" low="75" high="100" optimum="100" value="{{ completeness }}" aria-label="Field completeness {{ completeness }} percent"></meter>
