@@ -258,6 +258,30 @@ def test_global_rate_limit_returns_429(client):
     assert codes[:5] == [200] * 5 and codes[5:] == [429] * 3
 
 
+def test_rate_limit_and_server_error_pages_are_readable_html(app_db):
+    from fastapi.testclient import TestClient
+
+    from tenderlens.app import app
+    from tenderlens.security import limiter
+    settings.rate_limit_per_minute = 2
+    limiter.reset()
+    try:
+        c = TestClient(app)
+        c.get("/about"), c.get("/about")
+        page, api = c.get("/about"), c.get("/api/v1/tenders")
+    finally:
+        settings.rate_limit_per_minute = 100000
+        limiter.reset()
+    assert page.status_code == 429 and page.headers["retry-after"] == "60" and "Too many requests" in page.text and "<main" in page.text
+    assert api.status_code == 429 and api.json()["detail"] == "Rate limit exceeded"
+
+    @app.get("/_boom_test")
+    def boom() -> None:
+        raise RuntimeError("secret internals")
+    r = TestClient(app, raise_server_exceptions=False).get("/_boom_test")
+    assert r.status_code == 500 and "Something went wrong on our side" in r.text and "secret internals" not in r.text and "<main" in r.text
+
+
 def test_error_pages_do_not_leak_internals(client):
     r = client.get("/tenders/99999")
     assert r.status_code == 404 and "Traceback" not in r.text and "sqlalchemy" not in r.text.lower()

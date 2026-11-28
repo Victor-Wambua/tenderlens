@@ -28,7 +28,13 @@ def create_app() -> FastAPI:
     async def guard(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
         ip = request.client.host if request.client else "unknown"
         if not request.url.path.startswith("/static") and not limiter.allow(f"ip:{ip}", settings.rate_limit_per_minute):
-            return JSONResponse({"detail": "Rate limit exceeded"}, status_code=429, headers={"Retry-After": "60"})
+            if request.url.path.startswith(("/api/", "/export/")):
+                return JSONResponse({"detail": "Rate limit exceeded"}, status_code=429, headers={"Retry-After": "60"})
+            with SessionLocal() as db:
+                limited = render(request, db, "error.html", status=429, code=429, title="Too many requests",
+                                 msg="You have made a lot of requests in a short time. Wait about a minute, then try again.")
+            limited.headers["Retry-After"] = "60"
+            return limited
         resp = await call_next(request)
         for k, v in security_headers().items():
             resp.headers.setdefault(k, v)
@@ -73,7 +79,12 @@ def create_app() -> FastAPI:
         logging.getLogger("tenderlens").exception("unhandled error")
         if request.url.path.startswith("/api/"):
             return JSONResponse({"detail": "Internal error"}, status_code=500)
-        return HTMLResponse("<h1>Something went wrong</h1><p>The error was logged. Please try again.</p>", status_code=500)
+        try:
+            with SessionLocal() as db:
+                return render(request, db, "error.html", status=500, code=500, title="Something went wrong on our side",
+                              msg="The error was logged. Your data was not changed by this page. Try again in a moment, or go back to the home page.")
+        except Exception:
+            return HTMLResponse("<h1>Something went wrong</h1><p>The error was logged. Please try again.</p>", status_code=500)
 
     for r in (public.router, auth.router, workspace.router, api.router):
         app.include_router(r)

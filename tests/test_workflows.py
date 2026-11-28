@@ -231,7 +231,8 @@ def test_watchlist_is_owner_only_audited_and_idempotent(as_role, db):
     assert post(a, f"/w/watchlist/{wid}/remove").status_code == 303 and db.query(m.WatchItem).count() == 1
     acts = [x.action for x in db.query(m.AuditLog).all()]
     assert acts.count("watchlist.add") == 2 and "watchlist.remove" in acts
-    assert "Follow this tender" in a.get("/tenders/1").text and "Follow this buyer" in a.get("/entities/1").text
+    assert "You follow this buyer" in a.get("/entities/1").text and "Follow this tender" in a.get("/tenders/1").text   # tender 1 was unfollowed above
+    assert "Follow this buyer" in b.get("/entities/1").text and "You follow this buyer" not in b.get("/entities/1").text
 
 
 def test_watchlist_follow_buttons_hidden_when_signed_out(client):

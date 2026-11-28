@@ -148,7 +148,7 @@ def saved_seen(sid: int, request: Request, db: Session = Depends(get_db), user: 
 
 
 # ---- watchlist (tenders and procuring entities; owner-only)
-WATCH_TYPES = {"tender": m.Tender, "entity": m.Entity}
+WATCH_TYPES: dict[str, Any] = {"tender": m.Tender, "entity": m.Entity}
 
 
 @router.get("/watchlist", response_class=HTMLResponse)
