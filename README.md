@@ -15,8 +15,8 @@ Open http://localhost:4320 . Privileged roles must enrol in TOTP at first sign-i
 
 ## Test and check
 ```
-uv run pytest --cov=tenderlens          # 477 tests incl. 13 Playwright (needs Chromium; see tests/e2e/conftest.py)
-uv run pytest --ignore=tests/e2e        # 464 without a browser
+uv run pytest --cov=tenderlens          # 584 tests incl. Playwright browser tests (axe sweep, keyboard, print, layout) (needs Chromium; see tests/e2e/conftest.py)
+uv run pytest --ignore=tests/e2e        # without a browser (skips the e2e folder)
 uv run ruff check src tests migrations && uv run mypy src && uv run bandit -r src -q && uv run pip-audit
 uv run python tools/capture_screenshots.py   # docs/screenshots
 ```
