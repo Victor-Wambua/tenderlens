@@ -3,7 +3,7 @@
 {% block title %}{{ c.name }}{% endblock %}
 {% block content %}
 <h1>{{ c.name }}</h1>
-{% if items %}<ul class="res">{% for it, r in items %}<li><div class="row between"><span class="folio">{{ it.item_type }} {{ it.item_id }}</span>
+{% if items %}<h2 class="sr-only">Items in this collection</h2><ul class="res">{% for it, r in items %}<li><div class="row between"><span class="folio">{{ it.item_type }} {{ it.item_id }}</span>
 <form method="post" action="/w/collections/{{ c.id }}/items/{{ it.id }}/remove" class="inline">{{ csrf() }}<button class="btn sm" type="submit">Remove</button></form></div>
 {% if r %}<h3><a href="{{ r.url }}">{{ r.label }}</a></h3><div class="meta">{% for k, v in r.facts.items() %}<span>{{ k }}: <b>{{ v }}</b></span>{% endfor %}</div>{% for i in (r.indicators if show_ind else []) %}<p class="small"><span class="chip chip-ind">Indicator {{ i.id }}</span> {{ i.explanation }}</p>{% endfor %}{% else %}<p class="notpub">Record no longer available.</p>{% endif %}
 {% if it.note %}<p class="small"><b>Note:</b> {{ it.note }}</p>{% endif %}</li>{% endfor %}</ul>

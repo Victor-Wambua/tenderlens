@@ -81,13 +81,13 @@
   {% for c, pos in COUNTY_TILES.items() %}
   {% set r = rows.get(c) %}
   {% set h = heat_class(r.value, vmax) if r else 0 %}
-  <a href="/tenders?county={{ c | urlencode }}" aria-label="{{ c }}: {{ r.label if r else 'no records loaded' }}{{ ', low coverage' if r and r.low }}">
+  <a href="/tenders?county={{ c | urlencode }}">
   <g class="tile" transform="translate({{ pos[0] * 58 }},{{ pos[1] * 58 }})">
     <title>{{ c }}: {{ r.label if r else 'no records loaded' }}{{ ' (coverage below 60%)' if r and r.low }}</title>
     <rect class="t h{{ h }}" width="54" height="54" rx="3"></rect>
     {% if r and r.low %}<rect width="54" height="54" rx="3" fill="url(#hatch)" opacity=".35" class="hatch"></rect>{% endif %}
-    <text class="lbl hi{{ h }}" x="27" y="25">{{ ABBR[c] }}</text>
-    <text class="cnt hi{{ h }}" x="27" y="40">{{ r.value if r else '-' }}</text>
+    <text class="lbl hi{{ h }}" x="27" y="25" aria-hidden="true">{{ ABBR[c] }}</text>
+    <text class="cnt hi{{ h }}" x="27" y="40" aria-hidden="true">{{ r.value if r else '-' }}</text>
   </g></a>
   {% endfor %}
 </svg>

@@ -13,22 +13,25 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-{% if show_synthetic %}<div class="syn-banner" role="note">Synthetic demonstration data <span>- every record here is fictional and authored for testing. It is not PPRA data.</span></div>{% endif %}
+{% if show_synthetic %}<aside class="syn-banner" aria-label="Data notice">Synthetic demonstration data <span>- every record here is fictional and authored for testing. It is not PPRA data.</span></aside>{% endif %}
 <header class="masthead"><div class="masthead-in">
-  <a class="brand" href="/" aria-label="TenderLens home"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fff" stroke="#0B5A52" stroke-width="3.5"/><path d="M10 12h12M10 16.5h12M10 21h7" stroke="#17231F" stroke-width="1.8"/><path d="M25 25l10 10" stroke="#0B5A52" stroke-width="4.5"/></svg><span>TenderLens<small>Procurement intelligence</small></span></a>
+  <a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="#fff" stroke="#0B5A52" stroke-width="3.5"/><path d="M10 12h12M10 16.5h12M10 21h7" stroke="#17231F" stroke-width="1.8"/><path d="M25 25l10 10" stroke="#0B5A52" stroke-width="4.5"/></svg><span>TenderLens <small>Procurement intelligence</small></span></a>
   <nav class="topnav" aria-label="Primary">
     {% for href, label in [('/tenders','Tenders'),('/contracts','Contracts'),('/suppliers','Suppliers'),('/entities','Entities'),('/analytics','Analytics'),('/map','Project map'),('/indicators','Indicators'),('/opportunities','Opportunities')] %}
     <a href="{{ href }}" {% if path == href or path.startswith(href + '/') %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
   </nav>
+  <details class="more-nav" id="more-nav"><summary class="btn sm">Menu</summary>
+    <nav aria-label="All sections">{% for href, label in [('/tenders','Tenders'),('/contracts','Contracts'),('/suppliers','Suppliers'),('/entities','Entities'),('/analytics','Analytics'),('/map','Project map'),('/indicators','Indicators'),('/opportunities','Opportunities'),('/sources','Sources and coverage'),('/about','About and disclaimer')] %}<a href="{{ href }}" {% if path == href or path.startswith(href + '/') %}aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}{% if not user %}<a href="/signin">Sign in</a><a href="/signup">Create account</a>{% else %}<a href="/w">Workspace</a>{% endif %}</nav></details>
   <div class="mast-tools">
     <button class="btn sm theme-btn" id="theme-btn" type="button" aria-pressed="false" aria-label="Toggle dark theme">Theme</button>
-    {% if user %}<a class="btn sm" href="/w">Workspace</a>
+    {% if user %}<a class="btn sm hide-m" href="/w">Workspace</a>
       <form class="inline" method="post" action="/signout">{{ csrf() }}<button class="btn sm hide-m" type="submit">Sign out</button></form>
-    {% else %}<a class="btn sm hide-m" href="/signin">Sign in</a><a class="btn sm primary" href="/signup">Create account</a>{% endif %}
+    {% else %}<a class="btn sm hide-m" href="/signin">Sign in</a><a class="btn sm primary hide-m" href="/signup">Create account</a>{% endif %}
   </div>
 </div></header>
 {% if flash %}<div class="flash"><div class="msg {{ flash.kind }}" role="status">{{ flash.msg }}</div></div>{% endif %}
 {% block shell %}<main id="main" tabindex="-1">{% block content %}{% endblock %}</main>{% endblock %}
+<p class="print-only print-note">TenderLens - independent procurement intelligence. Indicators are for further investigation, not allegations. PPRA-derived records: licence status undeclared, reuse rights to be confirmed with PPRA. {% if show_synthetic %}Synthetic demonstration data: every record is fictional. {% endif %}Printed from {{ request.url.path }}.</p>
 <footer class="footer"><div class="footer-in">
   <div><strong>TenderLens</strong><br>Independent procurement intelligence. Indicators are for further investigation - not allegations. TenderLens never submits bids or represents suppliers.</div>
   <div><strong>Data</strong><br><a href="/sources">Sources and coverage</a><br><a href="/indicators">Methodology</a><br><a href="/corrections">Report an error</a><br><a href="/api/docs">API</a></div>

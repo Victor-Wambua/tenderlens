@@ -73,7 +73,14 @@ def tender(tid: int, request: Request, db: Session = Depends(get_db)) -> HTMLRes
     raw = db.get(m.RawRelease, t.raw_release_id) if t.raw_release_id else None
     contracts = list(db.scalars(select(m.Contract).where(m.Contract.tender_id == t.id)))
     return render(request, db, "tender.html", t=t, raw=raw, contracts=contracts, open_corr=corrections.open_count(db, "tender", t.id),
-                  collections=_collections(request, db), days_left=_days_left(t))
+                  collections=_collections(request, db), days_left=_days_left(t), watch=_watch(request, db, "tender", t.id))
+
+
+def _watch(request: Request, db: Session, item_type: str, item_id: int) -> m.WatchItem | None:
+    u = session_user(request, db)
+    if not u:
+        return None
+    return db.scalar(select(m.WatchItem).where(m.WatchItem.user_id == u.id, m.WatchItem.item_type == item_type, m.WatchItem.item_id == item_id))
 
 
 def _days_left(t: m.Tender) -> int | None:
@@ -170,7 +177,7 @@ def entity(eid: int, request: Request, db: Session = Depends(get_db)) -> HTMLRes
     tenders_ = list(db.scalars(select(m.Tender).where(m.Tender.entity_id == eid).order_by(m.Tender.published_date.desc()).limit(25)))
     sup_names = {s.id: s.name for s in db.scalars(select(m.Supplier))}
     return render(request, db, "entity.html", e=e, completeness=(round(100 * passed / appl, 1) if appl else None), n=n, by_sup=by_sup,
-                  inds=inds, pair=pair, tenders=tenders_, sup_names=sup_names, run=run)
+                  inds=inds, pair=pair, tenders=tenders_, sup_names=sup_names, run=run, watch=_watch(request, db, "entity", eid))
 
 
 @router.get("/analytics", response_class=HTMLResponse)

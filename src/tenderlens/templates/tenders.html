@@ -39,6 +39,7 @@
     {% if workspace %}
     <form method="post" action="/w/collections/add" id="bulk" class="u-mt2">{{ csrf() }}<input type="hidden" name="item_type" value="tender">
     {% endif %}
+    <h2 class="sr-only">Results</h2>
     <ul class="res u-mt">
       {% for t in res.rows %}
       <li {% if t.status == 'active' and t.closing_date %}class="closing"{% endif %}>

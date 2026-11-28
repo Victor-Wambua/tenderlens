@@ -47,6 +47,7 @@ a:hover{text-decoration-thickness:2px}
 /* shell */
 main{max-width:1280px;margin:0 auto;padding:var(--sp-5) var(--sp-4) 56px}
 [tabindex="-1"]:focus{outline:none}
+input[type=date]::-webkit-calendar-picker-indicator:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
 .ws{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 120px)}
 .side{background:var(--surface);border-right:1px solid var(--rule);padding:var(--sp-4) 0;position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);overflow:auto}
 .side h2{font-family:var(--font-sans);font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:var(--sp-4) var(--sp-4) var(--sp-2);font-weight:700}
@@ -195,10 +196,15 @@ dialog .dlg-f{padding:var(--sp-3) var(--sp-4);display:flex;gap:var(--sp-2);justi
 .footer a{color:var(--ink2);display:inline-block;padding:4px 2px;min-height:24px}
 .hatch-demo{display:inline-block;width:14px;height:14px;background:repeating-linear-gradient(45deg,var(--ink2) 0 2px,transparent 2px 5px);border:1px solid var(--rule-strong);vertical-align:-2px}
 
+.more-nav{display:none;position:static}
+.more-nav summary{list-style:none;cursor:pointer}.more-nav summary::-webkit-details-marker{display:none}
+.more-nav nav{position:absolute;right:var(--sp-3);top:100%;z-index:80;min-width:240px;max-width:calc(100vw - 24px);background:var(--surface);border:1px solid var(--rule-strong);border-radius:var(--radius);box-shadow:var(--shadow-2);padding:var(--sp-2) 0}
+.more-nav nav a{display:flex;align-items:center;min-height:var(--hit);padding:0 var(--sp-4);color:var(--ink);text-decoration:none;font-weight:600;font-size:var(--fs-sm)}
+.more-nav nav a:hover,.more-nav nav a[aria-current="page"]{background:var(--primary-soft);color:var(--primary-ink)}
 /* responsive: tablet */
 @media (max-width:1000px){
   .topnav{display:none}
-  .masthead .burger{display:inline-flex}
+  .more-nav{display:block}
   .layout-search{grid-template-columns:1fr}
   .filters{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:86vh;overflow:auto;z-index:70;border-radius:14px 14px 0 0;transform:translateY(110%);transition:transform .2s;box-shadow:var(--shadow-2)}
   .filters.open{transform:none}
@@ -261,12 +267,23 @@ meter{width:100%;height:14px}
 .report-banner{border:2px dashed var(--indicator-line)}
 .err-list{margin:0;padding-left:20px}
 .table-actions form{display:inline}
+@page{margin:15mm}
 @media print{
-  .masthead,.bottomnav,.footer,.side,.no-print,.syn-banner{display:none!important}
-  body{background:#fff;color:#000}main,.ws-main{padding:0;max-width:none}
+  /* always print on white with the light palette, even when the screen theme is dark */
+  :root,:root[data-theme]{--paper:#fff!important;--surface:#fff!important;--surface2:#fff!important;--ink:#000!important;--ink2:#222!important;--rule:#999!important;
+    --rule-strong:#555!important;--primary:#0B5A52!important;--primary-ink:#0B5A52!important;--primary-soft:#fff!important;--link:#000!important;
+    --indicator:#5a3000!important;--indicator-bg:#fff!important;--ok:#1F6B3A!important;--ok-bg:#fff!important;--citizen:#3b2a63!important;--citizen-bg:#fff!important;
+    --synth:#243A73!important;--synth-bg:#fff!important;--danger:#A12B1F!important;--danger-bg:#fff!important;color-scheme:light!important}
+  .masthead,.bottomnav,.footer,.side,.no-print,.syn-banner,.skip,.flash,#leaflet-map,.filters,.filter-toggle,.sheet-bg{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}main,.ws-main{padding:0;max-width:none}
+  .ws{display:block}
   .print-only{display:block}
-  .card,.ind,.cov{box-shadow:none;break-inside:avoid}
-  a{color:#000}
+  .card,.ind,.cov,.evid,tr,.prov{box-shadow:none;break-inside:avoid}
+  h1,h2,h3{break-after:avoid}
+  .card,.tbl-wrap{border:1px solid #999}
+  .tbl-wrap{overflow:visible}
+  a{color:#000;text-decoration:underline}
+  .print-note{border-top:1px solid #999;margin-top:16pt;padding-top:6pt;font-size:9pt}
 }
 .h0b{display:inline-block;width:14px;height:14px;background:var(--heat0);border:1px solid var(--rule-strong);vertical-align:-2px;margin-right:4px}
 .tabs a{font-weight:600;font-size:var(--fs-sm);border-bottom:3px solid transparent;margin-bottom:-2px;padding:10px 14px;min-height:var(--hit);display:inline-flex;align-items:center;color:var(--ink2);text-decoration:none;white-space:nowrap}
